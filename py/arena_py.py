@@ -63,7 +63,7 @@ def zeta_for_restitution(e: float) -> float:
     if e <= 0:
         return 1.0
     if e >= 1:
-        return 0.0
+        return 1e-4   # exactly 0 reads as a mixed-sign solref; MuJoCo then silently swaps in its default contact
     l = math.log(e)
     return -l / math.sqrt(math.pi ** 2 + l * l)
 

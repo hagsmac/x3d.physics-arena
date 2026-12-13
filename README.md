@@ -42,6 +42,8 @@ rust/rapier-native/target/release/rapier-native runs/ir/bounce.json --substeps 1
 - ERP = hk/(hk+c), CFM = 1/(hk+c) ⇒ k = ERP/(h·CFM), c = (1−ERP)/CFM
 - MuJoCo restitution: solref damping ratio ζ = −ln e / √(π² + ln² e), contact time ≥ 5 h and ≥ 0.08 s (below
   that the integrator injects energy: measured e = 1.2–10 at 60 Hz, 0.815 for 0.8 at 240 Hz)
+- MuJoCo cannot represent e = 1: with ζ → 0 its soft contacts inject energy (cradle balls reach 1e5–1e6 m/s while
+  momentum stays 1.000), and a ζ of exactly 0 is silently replaced by MuJoCo's default contact ("mixed solref format")
 - Bullet combines by product: X3D's one coefficient per contact ↦ √μ, √e on each body
 - Reduced coordinates (MuJoCo, Featherstone): a hinge to a fixed body is the child's own dof
 
