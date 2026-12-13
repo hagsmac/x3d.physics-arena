@@ -7,6 +7,7 @@ Survey facts are 'stated' (from each project's documentation and the attached su
 """
 import html
 import json
+import os
 
 TESTS = ["bounce", "pendulum", "incline_slide", "incline_stick", "stack10", "mass_ratio", "cradle", "dzhanibekov", "tunnel"]
 TNAME = {"bounce": "bounce", "pendulum": "pendulum", "incline_slide": "incline slides", "incline_stick": "incline sticks", "stack10": "10-box stack",
@@ -93,9 +94,60 @@ def main(root="runs", out="site/atlas.html"):
         seen.add(gid)
         groups.append(f'<section class="band" id="{gid}"><h2>{esc(g)}</h2><div class="grid">{"".join(cards)}</div></section>')
     n_runs = sum(1 for r in R if not r["engine"].startswith("cosim-"))
-    page = TEMPLATE.replace("%BARS%", bars).replace("%GROUPS%", "".join(groups)).replace("%NM%", str(len(measured))).replace("%NE%", str(len(E))).replace("%NR%", str(n_runs))
+    page = TEMPLATE.replace("%ROUND2%", round2(root))
+    page = page.replace("%BARS%", bars).replace("%GROUPS%", "".join(groups)).replace("%NM%", str(len(measured))).replace("%NE%", str(len(E))).replace("%NR%", str(n_runs))
     open(out, "w").write(page)
     print(out, len(page) // 1024, "KB;", len(measured), "measured,", len(E), "engines")
+
+
+def round2(root="runs"):
+    esc = html.escape
+    """Section 'Beyond rigid bodies': the compliance scenes and the deformables, from their own result files."""
+    import collections
+    cpath, dpath = os.path.join(root, "compliance", "results.json"), os.path.join(root, "deform", "results.json")
+    if not (os.path.exists(cpath) and os.path.exists(dpath)):
+        return ""
+    C = collections.defaultdict(dict)
+    for r in json.load(open(cpath)):
+        C[(r["scene"], r["engine"])][r["substeps"]] = r
+    cls = lambda v: {"PASS": "p", "NEAR": "n", "FAR": "f", "BLEW UP": "x"}.get(v, "o")
+    def cell(r, kind):
+        if not r:
+            return '<td class="o">-</td>'
+        if kind == "spring":
+            txt = f'{r["f"]:.3f} Hz · ζ {abs(r["zeta"]) if abs(r["zeta"]) < 5e-4 else r["zeta"]:.3f}' if "f" in r else r["verdict"].lower()
+        else:
+            txt = f'{1000 * r["penetration"]:.2f} mm' if "penetration" in r else r["verdict"].lower()
+        return f'<td><span class="d {cls(r["verdict"])}">{esc(txt)}</span></td>'
+    engines = sorted({e for (_, e) in C if e != "bullet-direct"})
+    rows = []
+    for e in engines:
+        rows.append(f'<tr><th>{esc(e)}</th>' + cell(C[("spring_soft", e)].get(1), "spring") + cell(C[("spring_soft", e)].get(8), "spring")
+                    + cell(C[("spring_stiff", e)].get(1), "spring") + cell(C[("soft_rest", e)].get(8), "rest") + cell(C[("soft_rest_box", e)].get(8), "rest") + "</tr>")
+    leg = C[("spring_legacy", "bullet")]
+    legacy = " · ".join(f's{k}: {leg[k]["f"]:.1f} Hz' for k in sorted(leg) if "f" in leg[k])
+    D = json.load(open(dpath))
+    drows = []
+    for r in sorted(D, key=lambda r: (r["scene"], r["engine"], r["inner_substeps"])):
+        if r["scene"] == "catenary":
+            m = f'sag {1000 * r["sag"]:.1f} mm · stretch {100 * r["max_stretch"]:.2f} %' if "sag" in r else ""
+        else:
+            m = f'tip {1000 * r["tip"]:.2f} mm · f₁ {r["f1"]:.2f} Hz' if "tip" in r else ""
+        drows.append(f'<tr><th>{esc(r["engine"])}</th><td>{esc(r["scene"])}</td><td>1/{round(60 * r["inner_substeps"])} s</td>'
+                     f'<td><span class="d {cls(r["verdict"])}">{esc(r["verdict"])}</span></td><td>{esc(m)}</td></tr>')
+    return f"""<section class="band" id="beyond"><h2>Beyond rigid bodies: softness in physical units</h2>
+<p class="lead">X3D says “soft” with ODE's ERP and CFM, which mean a spring only at one time step. Asked for the same spring in physical units (2 Hz, ζ 0.1 on a 1 kg slider; a 5 Hz, ζ 0.5 contact), every engine that can express them converges on it. Bullet, given the ERP/CFM form of that spring, produces {esc(legacy)} (ODE's formula predicts 2.0 → 5.7 Hz). Full write-up: PROPOSAL-compliance.md in the repository.</p>
+<div class="tw"><table class="rt"><thead><tr><th>engine</th><th>2 Hz spring, 60 Hz</th><th>2 Hz spring, 8 substeps</th><th>20 Hz spring, 60 Hz (ωh 2.09)</th><th>soft contact, sphere (9.94 mm)</th><th>soft contact, box (9.94 mm)</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
+<ul class="find">
+<li><b>Each integrator leaves a fingerprint.</b>Symplectic Euler: +1.3 % in frequency. Implicit soft steps: about ωh/2 of extra damping. RK4: exact. Explicit springs blow up at ωh &gt; 2.</li>
+<li><b>Contact softness is per point everywhere.</b>A box on four corners sinks a quarter as far as a sphere with the same settings, so a spec has to say “per contact patch”.</li>
+<li><b>MuJoCo rests at (1 − d) g / ω².</b>Its default impedance d = 0.9 sinks a tenth as deep as a Hooke contact of the same frequency; d = 10⁻⁴ matches.</li>
+<li><b>Linear tetrahedra lock.</b>MuJoCo's cantilever deflects 5.2 → 8.0 → 9.0 mm as the mesh refines, against 10.1 mm: X3D should carry E, ν and density, not a mesh-tuned stiffness.</li>
+</ul>
+<h2 style="margin-top:28px">Ropes and beams</h2>
+<p class="lead">A 1.2 m chain against the exact 24-link catenary (292.4 mm sag); a 0.5 m beam under its own weight against Timoshenko (tip 10.10 mm, f₁ 6.20 Hz).</p>
+<div class="tw"><table class="rt"><thead><tr><th>engine</th><th>scene</th><th>inner step</th><th>verdict</th><th>measured</th></tr></thead><tbody>{"".join(drows)}</tbody></table></div>
+</section>"""
 
 
 TEMPLATE = """<!DOCTYPE html>
@@ -144,13 +196,14 @@ dt{color:var(--mut)}dd{margin:0}
 .scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-top:20px}.scroll a{flex:none;color:var(--ink);font-size:14px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none}
 .math{font-size:15px;border-left:3px solid var(--y);padding:4px 0 4px 14px;margin:10px 0}
 footer{color:var(--mut);font-size:14px}
+.tw{overflow-x:auto;margin-top:16px}.rt{border-collapse:collapse;font-size:14px;min-width:760px}.rt th,.rt td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.rt thead th{font-size:13px;color:var(--mut);font-weight:700}.rt .d{display:inline-flex}
 </style></head><body>
 <header class="band">
 <div class="top">
 <div>
 <h1>No engine passes every X3D physics test.</h1>
 <p class="lead">%NE% rigid-body engines surveyed; %NM% of them driven from the same nine X3D RigidBodyPhysics files and graded against the analytic answer each file carries (%NR% runs on an Apple M3). Most failures trace to how X3D's single friction and bounce coefficients, and its ODE-style ERP/CFM, are mapped into each solver, not to the solver itself.</p>
-<div class="scroll"><a href="#game-and-web">Game and web</a><a href="#robotics">Robotics and research</a><a href="#newton">Newton</a><a href="#closed">Closed engines</a><a href="#mapping">Mapping X3D</a></div>
+<div class="scroll"><a href="#game-and-web">Game and web</a><a href="#robotics">Robotics and research</a><a href="#newton">Newton</a><a href="#closed">Closed engines</a><a href="#beyond">Beyond rigid</a><a href="#mapping">Mapping X3D</a></div>
 </div>
 <div class="fig"><div class="n">6 / 9</div><p>the best score at 60 Hz, shared by Rapier (WebAssembly and native Rust), PhysX 5 and Project Chrono. Four substeps lift several engines further.</p></div>
 </div>
@@ -164,12 +217,13 @@ footer{color:var(--mut);font-size:14px}
 </ul>
 </header>
 %GROUPS%
+%ROUND2%
 <section class="band" id="mapping"><h2>Mapping X3D into a solver</h2>
 <p class="lead">X3D's RigidBodyCollection speaks ODE: errorCorrection (ERP) and constantForceMix (CFM), meaningful only at a given step h. The arena converts them to physical stiffness and damping, then into each solver's own terms:</p>
 <div class="math">ERP = hk / (hk + c), CFM = 1 / (hk + c) &nbsp;⇒&nbsp; k = ERP / (h·CFM), c = (1 − ERP) / CFM</div>
 <div class="math">XPBD compliance α = 1/k · Box2D, Jolt and MuJoCo use frequency ω = √(k/m) and damping ratio ζ = c / (2√(km))</div>
 <div class="math">MuJoCo restitution: ζ = −ln e / √(π² + ln² e), contact time ≥ 5h · Bullet: √μ, √e per body · reduced coordinates: a hinge to a fixed body becomes the child's own dof</div>
-<p class="lead">Proposed for X3D 4.1+: optional stiffness/damping or frequency/dampingRatio fields, an authored-timestep metadata entry, and per-shape materials, so a file means one thing on every engine.</p></section>
+<p class="lead">Proposed for X3D 4.1+ (measured above): frequency/dampingRatio fields per joint spring and contact patch, an authored-timestep metadata entry, and per-shape materials, so a file means one thing on every engine.</p></section>
 <footer class="band">Survey facts are as stated by each project; verdicts and timings are measured by x3d.physics-arena (scenes, adapters, scorer and X3D replays). Engines listed as surveyed have no arena adapter yet.</footer>
 </body></html>
 """
