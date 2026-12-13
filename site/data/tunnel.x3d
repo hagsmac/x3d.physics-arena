@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<X3D profile="Immersive" version="4.0"><head>
+<meta name="title" content="tunnel: every engine, replayed as X3D animation"/>
+<meta name="generator" content="x3d.physics-arena arena/replay.py"/></head><Scene>
+<Background skyColor="0.04 0.05 0.08"/><NavigationInfo type='"EXAMINE" "ANY"' headlight="true"/>
+<TimeSensor DEF="CLOCK" cycleInterval="0.25" loop="true"/>
+<Viewpoint DEF="WALL" description="all engines" fieldOfView="0.9" position="28.2 -0.8 35.03" centerOfRotation="28.2 -0.8 0"/>
+<Viewpoint DEF="VP_rapier" description="rapier" position="0 0.7 6.698" centerOfRotation="0 0.7 0"/>
+<Transform DEF="E_rapier" translation="3.025 0 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.37 0.83 0.63" diffuseColor="0 0 0"/></Appearance><Text string='"rapier  PASS"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="0.3 0.9 0.5" diffuseColor="0 0 0"/></Appearance><Text string='"stopped at the wall"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="rapier_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.204 0.457 0.347" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="rapier_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, -0.055 1 0, -0.5507 1 0, -1.551 1 0, -2.551 1 0, -3.551 1 0, -4.551 1 0, -5.551 1 0"/>
+<OrientationInterpolator DEF="rapier_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="rapier_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="rapier_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="rapier_BULLET_P" fromField="value_changed" toNode="rapier_BULLET" toField="set_translation"/>
+<ROUTE fromNode="rapier_BULLET_Q" fromField="value_changed" toNode="rapier_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_rapier_native" description="rapier-native" position="7.051 0.7 6.698" centerOfRotation="7.051 0.7 0"/>
+<Transform DEF="E_rapier_native" translation="10.08 0 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.55 0.95 0.75" diffuseColor="0 0 0"/></Appearance><Text string='"rapier-native  PASS"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="0.3 0.9 0.5" diffuseColor="0 0 0"/></Appearance><Text string='"stopped at the wall"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="rapier_native_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.303 0.522 0.413" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="rapier_native_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, -0.055 1 0, -0.5507 1 0, -1.551 1 0, -2.551 1 0, -3.551 1 0, -4.551 1 0, -5.551 1 0"/>
+<OrientationInterpolator DEF="rapier_native_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="rapier_native_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="rapier_native_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="rapier_native_BULLET_P" fromField="value_changed" toNode="rapier_native_BULLET" toField="set_translation"/>
+<ROUTE fromNode="rapier_native_BULLET_Q" fromField="value_changed" toNode="rapier_native_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_havok" description="havok" position="14.1 0.7 6.698" centerOfRotation="14.1 0.7 0"/>
+<Transform DEF="E_havok" translation="17.13 0 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.98 0.55 0.25" diffuseColor="0 0 0"/></Appearance><Text string='"havok  PASS"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="0.3 0.9 0.5" diffuseColor="0 0 0"/></Appearance><Text string='"stopped at the wall"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="havok_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.539 0.303 0.138" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="havok_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, -0.06 1 0, -1.057 1 0, -2.055 1 0, -3.052 1 0, -4.049 1 0, -5.046 1 0, -6.044 1 0"/>
+<OrientationInterpolator DEF="havok_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="havok_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="havok_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="havok_BULLET_P" fromField="value_changed" toNode="havok_BULLET" toField="set_translation"/>
+<ROUTE fromNode="havok_BULLET_Q" fromField="value_changed" toNode="havok_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_physx" description="physx" position="21.15 0.7 6.698" centerOfRotation="21.15 0.7 0"/>
+<Transform DEF="E_physx" translation="24.18 0 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.46 0.73 0.32" diffuseColor="0 0 0"/></Appearance><Text string='"physx  PASS"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="0.3 0.9 0.5" diffuseColor="0 0 0"/></Appearance><Text string='"stopped at the wall"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="physx_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.253 0.402 0.176" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="physx_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, -0.53 1 0, -1.53 1 0, -2.53 1 0, -3.53 1 0, -4.53 1 0, -5.53 1 0, -6.53 1 0"/>
+<OrientationInterpolator DEF="physx_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="physx_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="physx_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="physx_BULLET_P" fromField="value_changed" toNode="physx_BULLET" toField="set_translation"/>
+<ROUTE fromNode="physx_BULLET_Q" fromField="value_changed" toNode="physx_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_jolt" description="jolt" position="28.2 0.7 6.698" centerOfRotation="28.2 0.7 0"/>
+<Transform DEF="E_jolt" translation="31.23 0 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.95 0.35 0.45" diffuseColor="0 0 0"/></Appearance><Text string='"jolt  PASS"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="0.3 0.9 0.5" diffuseColor="0 0 0"/></Appearance><Text string='"stopped at the wall"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="jolt_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.522 0.193 0.248" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="jolt_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, -0.0475 1 0, -1.048 1 0, -2.048 1 0, -3.048 1 0, -4.048 1 0, -5.048 1 0, -6.048 1 0"/>
+<OrientationInterpolator DEF="jolt_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="jolt_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="jolt_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="jolt_BULLET_P" fromField="value_changed" toNode="jolt_BULLET" toField="set_translation"/>
+<ROUTE fromNode="jolt_BULLET_Q" fromField="value_changed" toNode="jolt_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_bullet" description="bullet" position="35.25 0.7 6.698" centerOfRotation="35.25 0.7 0"/>
+<Transform DEF="E_bullet" translation="38.28 0 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.48 0.65 1.0" diffuseColor="0 0 0"/></Appearance><Text string='"bullet  PASS"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="0.3 0.9 0.5" diffuseColor="0 0 0"/></Appearance><Text string='"stopped at the wall"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="bullet_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.264 0.358 0.55" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="bullet_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, -0.05 1 0, -1.004 1 0, -1.958 1 0, -2.912 1 0, -3.866 1 0, -4.82 1 0, -5.774 1 0"/>
+<OrientationInterpolator DEF="bullet_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="bullet_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="bullet_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="bullet_BULLET_P" fromField="value_changed" toNode="bullet_BULLET" toField="set_translation"/>
+<ROUTE fromNode="bullet_BULLET_Q" fromField="value_changed" toNode="bullet_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_bullet_direct" description="bullet-direct" position="42.3 0.7 6.698" centerOfRotation="42.3 0.7 0"/>
+<Transform DEF="E_bullet_direct" translation="45.33 0 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.35 0.45 0.8" diffuseColor="0 0 0"/></Appearance><Text string='"bullet-direct  PASS"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="0.3 0.9 0.5" diffuseColor="0 0 0"/></Appearance><Text string='"stopped at the wall"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="bullet_direct_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.193 0.248 0.44" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="bullet_direct_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, -0.05 1 0, -0.529 1 0, -1.008 1 0, -1.487 1 0, -1.966 1 0, -2.445 1 0, -2.924 1 0"/>
+<OrientationInterpolator DEF="bullet_direct_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="bullet_direct_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="bullet_direct_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="bullet_direct_BULLET_P" fromField="value_changed" toNode="bullet_direct_BULLET" toField="set_translation"/>
+<ROUTE fromNode="bullet_direct_BULLET_Q" fromField="value_changed" toNode="bullet_direct_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_cannon" description="cannon" position="49.36 0.7 6.698" centerOfRotation="49.36 0.7 0"/>
+<Transform DEF="E_cannon" translation="52.38 0 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.55 0.6 1.0" diffuseColor="0 0 0"/></Appearance><Text string='"cannon  FAR"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.4 0.4" diffuseColor="0 0 0"/></Appearance><Text string='"tunnelled to x = 13.00 m"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="cannon_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.303 0.33 0.55" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="cannon_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, 4e-09 1 0, 2 1 0, 4 1 0, 6 1 0, 8 1 0, 10 1 0, 12 1 0"/>
+<OrientationInterpolator DEF="cannon_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="cannon_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="cannon_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="cannon_BULLET_P" fromField="value_changed" toNode="cannon_BULLET" toField="set_translation"/>
+<ROUTE fromNode="cannon_BULLET_Q" fromField="value_changed" toNode="cannon_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_oimo" description="oimo" position="56.41 0.7 6.698" centerOfRotation="56.41 0.7 0"/>
+<Transform DEF="E_oimo" translation="59.43 0 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.85 0.6 0.95" diffuseColor="0 0 0"/></Appearance><Text string='"oimo  FAR"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.4 0.4" diffuseColor="0 0 0"/></Appearance><Text string='"tunnelled to x = 13.00 m"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="oimo_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.468 0.33 0.522" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="oimo_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, 4e-09 1 0, 2 1 0, 4 1 0, 6 1 0, 8 1 0, 10 1 0, 12 1 0"/>
+<OrientationInterpolator DEF="oimo_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="oimo_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="oimo_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="oimo_BULLET_P" fromField="value_changed" toNode="oimo_BULLET" toField="set_translation"/>
+<ROUTE fromNode="oimo_BULLET_Q" fromField="value_changed" toNode="oimo_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_mujoco" description="mujoco" position="0 -2.2 6.698" centerOfRotation="0 -2.2 0"/>
+<Transform DEF="E_mujoco" translation="3.025 -2.9 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.2 0.75 0.95" diffuseColor="0 0 0"/></Appearance><Text string='"mujoco  FAR"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.4 0.4" diffuseColor="0 0 0"/></Appearance><Text string='"tunnelled to x = 12.00 m"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="mujoco_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.11 0.413 0.522" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="mujoco_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, -1 1 0, 1 1 0, 3 1 0, 5 1 0, 7 1 0, 9 1 0, 11 1 0"/>
+<OrientationInterpolator DEF="mujoco_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="mujoco_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="mujoco_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="mujoco_BULLET_P" fromField="value_changed" toNode="mujoco_BULLET" toField="set_translation"/>
+<ROUTE fromNode="mujoco_BULLET_Q" fromField="value_changed" toNode="mujoco_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_mujoco_rk4" description="mujoco-rk4" position="7.051 -2.2 6.698" centerOfRotation="7.051 -2.2 0"/>
+<Transform DEF="E_mujoco_rk4" translation="10.08 -2.9 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.45 0.88 1.0" diffuseColor="0 0 0"/></Appearance><Text string='"mujoco-rk4  FAR"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.4 0.4" diffuseColor="0 0 0"/></Appearance><Text string='"tunnelled to x = 13.00 m"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="mujoco_rk4_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.248 0.484 0.55" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="mujoco_rk4_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, 4e-09 1 0, 2 1 0, 4 1 0, 6 1 0, 8 1 0, 10 1 0, 12 1 0"/>
+<OrientationInterpolator DEF="mujoco_rk4_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="mujoco_rk4_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="mujoco_rk4_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="mujoco_rk4_BULLET_P" fromField="value_changed" toNode="mujoco_rk4_BULLET" toField="set_translation"/>
+<ROUTE fromNode="mujoco_rk4_BULLET_Q" fromField="value_changed" toNode="mujoco_rk4_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_chrono" description="chrono" position="14.1 -2.2 6.698" centerOfRotation="14.1 -2.2 0"/>
+<Transform DEF="E_chrono" translation="17.13 -2.9 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="1.0 0.82 0.3" diffuseColor="0 0 0"/></Appearance><Text string='"chrono  FAR"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.4 0.4" diffuseColor="0 0 0"/></Appearance><Text string='"tunnelled to x = 13.00 m"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="chrono_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.55 0.451 0.165" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="chrono_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, 4e-09 1 0, 2 1 0, 4 1 0, 6 1 0, 8 1 0, 10 1 0, 12 1 0"/>
+<OrientationInterpolator DEF="chrono_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="chrono_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="chrono_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="chrono_BULLET_P" fromField="value_changed" toNode="chrono_BULLET" toField="set_translation"/>
+<ROUTE fromNode="chrono_BULLET_Q" fromField="value_changed" toNode="chrono_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_newton_xpbd" description="newton-xpbd" position="21.15 -2.2 6.698" centerOfRotation="21.15 -2.2 0"/>
+<Transform DEF="E_newton_xpbd" translation="24.18 -2.9 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.75 0.95 0.35" diffuseColor="0 0 0"/></Appearance><Text string='"newton-xpbd  FAR"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.4 0.4" diffuseColor="0 0 0"/></Appearance><Text string='"tunnelled to x = -6.06 m"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="newton_xpbd_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.413 0.522 0.193" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="newton_xpbd_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, 0 1 0, -0.5597 1 0, -1.56 1 0, -2.56 1 0, -3.56 1 0, -4.56 1 0, -5.56 1 0"/>
+<OrientationInterpolator DEF="newton_xpbd_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="newton_xpbd_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="newton_xpbd_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="newton_xpbd_BULLET_P" fromField="value_changed" toNode="newton_xpbd_BULLET" toField="set_translation"/>
+<ROUTE fromNode="newton_xpbd_BULLET_Q" fromField="value_changed" toNode="newton_xpbd_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_newton_semi" description="newton-semi" position="28.2 -2.2 6.698" centerOfRotation="28.2 -2.2 0"/>
+<Transform DEF="E_newton_semi" translation="31.23 -2.9 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.6 0.8 0.3" diffuseColor="0 0 0"/></Appearance><Text string='"newton-semi  FAR"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.4 0.4" diffuseColor="0 0 0"/></Appearance><Text string='"tunnelled to x = -209.08 m"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="newton_semi_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.33 0.44 0.165" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="newton_semi_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, 0 1 0, -32.17 1 0, -64.33 1 0, -96.5 1 0, -128.7 1 0, -160.8 1 0, -193 1 0"/>
+<OrientationInterpolator DEF="newton_semi_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="newton_semi_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="newton_semi_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="newton_semi_BULLET_P" fromField="value_changed" toNode="newton_semi_BULLET" toField="set_translation"/>
+<ROUTE fromNode="newton_semi_BULLET_Q" fromField="value_changed" toNode="newton_semi_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_newton_featherstone" description="newton-featherstone" position="35.25 -2.2 6.698" centerOfRotation="35.25 -2.2 0"/>
+<Transform DEF="E_newton_featherstone" translation="38.28 -2.9 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.5 0.9 0.5" diffuseColor="0 0 0"/></Appearance><Text string='"newton-featherstone  BLEW UP"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.2 0.2" diffuseColor="0 0 0"/></Appearance><Text string='"non-finite state"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+</Transform>
+<Viewpoint DEF="VP_newton_mujoco" description="newton-mujoco" position="42.3 -2.2 6.698" centerOfRotation="42.3 -2.2 0"/>
+<Transform DEF="E_newton_mujoco" translation="45.33 -2.9 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.35 0.9 0.8" diffuseColor="0 0 0"/></Appearance><Text string='"newton-mujoco  FAR"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.4 0.4" diffuseColor="0 0 0"/></Appearance><Text string='"tunnelled to x = -0.89 m"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="newton_mujoco_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.193 0.495 0.44" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="newton_mujoco_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, 0 1 0, -0.1368 0.9843 -0.01573, -0.2737 0.9685 -0.03146, -0.4105 0.9528 -0.0472, -0.5474 0.9371 -0.06293, -0.6842 0.9213 -0.07866, -0.8211 0.9056 -0.09439"/>
+<OrientationInterpolator DEF="newton_mujoco_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, -8.365e-09 -0.7071 0.7071 0.9231, -9.343e-09 -0.7071 0.7071 1.846, 0 -0.7071 0.7071 2.769, 1.548e-08 0.7071 -0.7071 2.591, 4.024e-08 0.7071 -0.7071 1.668, 1.433e-07 0.7071 -0.7071 0.7448"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="newton_mujoco_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="newton_mujoco_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="newton_mujoco_BULLET_P" fromField="value_changed" toNode="newton_mujoco_BULLET" toField="set_translation"/>
+<ROUTE fromNode="newton_mujoco_BULLET_Q" fromField="value_changed" toNode="newton_mujoco_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_newton_kamino" description="newton-kamino" position="49.36 -2.2 6.698" centerOfRotation="49.36 -2.2 0"/>
+<Transform DEF="E_newton_kamino" translation="52.38 -2.9 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.9 0.9 0.5" diffuseColor="0 0 0"/></Appearance><Text string='"newton-kamino  FAR"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.4 0.4" diffuseColor="0 0 0"/></Appearance><Text string='"tunnelled to x = -6.51 m"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="newton_kamino_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.495 0.495 0.275" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="newton_kamino_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, 0 1 0, -1.001 1 0, -2.002 1 0, -3.004 1 0, -4.005 1 0, -5.006 1 0, -6.007 1 0"/>
+<OrientationInterpolator DEF="newton_kamino_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="newton_kamino_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="newton_kamino_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="newton_kamino_BULLET_P" fromField="value_changed" toNode="newton_kamino_BULLET" toField="set_translation"/>
+<ROUTE fromNode="newton_kamino_BULLET_Q" fromField="value_changed" toNode="newton_kamino_BULLET" toField="set_rotation"/>
+</Transform>
+<Viewpoint DEF="VP_newton_steel" description="newton-steel" position="56.41 -2.2 6.698" centerOfRotation="56.41 -2.2 0"/>
+<Transform DEF="E_newton_steel" translation="59.43 -2.9 0">
+<Transform translation="-6.4 0.55 0.75"><Shape><Appearance><Material emissiveColor="0.75 0.78 0.85" diffuseColor="0 0 0"/></Appearance><Text string='"newton-steel  FAR"'><FontStyle size="0.24" family='"SANS"' style="BOLD"/></Text></Shape></Transform>
+<Transform translation="-6.4 0.28 0.75"><Shape><Appearance><Material emissiveColor="1 0.4 0.4" diffuseColor="0 0 0"/></Appearance><Text string='"tunnelled to x = -6.50 m"'><FontStyle size="0.15" family='"SANS"'/></Text></Shape></Transform>
+<Transform translation="0 1 0"><Shape><Appearance><Material diffuseColor="0.16 0.18 0.22"/></Appearance><Box size="0.02 2 2"/></Shape></Transform>
+<Transform DEF="newton_steel_BULLET" translation="-2 1 0" rotation="0 1 0 0"><Shape><Appearance><Material diffuseColor="0.413 0.429 0.468" specularColor="0.3 0.3 0.3"/></Appearance><Sphere radius="0.05"/></Shape></Transform>
+<PositionInterpolator DEF="newton_steel_BULLET_P" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="-2 1 0, 0 1 0, -1 1 0, -2 1 0, -3 1 0, -4 1 0, -5 1 0, -6 1 0"/>
+<OrientationInterpolator DEF="newton_steel_BULLET_Q" key="0 0.1333 0.2667 0.4 0.5333 0.6667 0.8 0.9333" keyValue="0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0, 0 1 0 0"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="newton_steel_BULLET_P" toField="set_fraction"/>
+<ROUTE fromNode="CLOCK" fromField="fraction_changed" toNode="newton_steel_BULLET_Q" toField="set_fraction"/>
+<ROUTE fromNode="newton_steel_BULLET_P" fromField="value_changed" toNode="newton_steel_BULLET" toField="set_translation"/>
+<ROUTE fromNode="newton_steel_BULLET_Q" fromField="value_changed" toNode="newton_steel_BULLET" toField="set_rotation"/>
+</Transform>
+</Scene></X3D>

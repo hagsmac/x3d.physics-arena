@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+.mamba/
+runs/
+__pycache__/
+.DS_Store
+rust/rapier-native/target/

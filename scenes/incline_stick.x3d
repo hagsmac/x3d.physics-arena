@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
+<X3D profile="Full" version="4.0">
+<head><component name="RigidBodyPhysics" level="2"/><meta name="title" content="incline_stick"/></head>
+<Scene>
+<MetadataSet name="physics:scene"><MetadataString name="name" value='"incline_stick"'/><MetadataDouble name="authoredTimestep" value="0.0166666667"/><MetadataDouble name="duration" value="1.5"/></MetadataSet>
+<MetadataSet name="physics:expect"><MetadataString name="what" value='"30 degree incline (tilted gravity): a = g(sin - mu cos), or stick"'/><MetadataDouble name="mu" value="0.7"/><MetadataDouble name="accel" value="0.0"/><MetadataBoolean name="slides" value="false"/></MetadataSet>
+<RigidBodyCollection DEF="WORLD" gravity="4.905 -8.49571 0" iterations="10" errorCorrection="0.2" constantForceMix="1e-05" autoDisable="false">
+<RigidBody DEF="GROUND" mass="0" fixed="true" position="0 -0.5 0" orientation="0 0 1 0" linearVelocity="0 0 0" angularVelocity="0 0 0"><MetadataSet name="physics:material" containerField="metadata"><MetadataDouble name="friction" value="0.7"/><MetadataDouble name="restitution" value="0"/></MetadataSet><CollidableShape containerField="geometry" DEF="GROUND_COL"><Shape containerField="shape"><Box size="20 1 20"/></Shape></CollidableShape></RigidBody>
+<RigidBody DEF="BLOCK" mass="1" fixed="false" position="0 0.1 0" orientation="0 0 1 0" linearVelocity="0 0 0" angularVelocity="0 0 0"><MetadataSet name="physics:material" containerField="metadata"><MetadataDouble name="friction" value="0.7"/><MetadataDouble name="restitution" value="0"/></MetadataSet><CollidableShape containerField="geometry" DEF="BLOCK_COL"><Shape containerField="shape"><Box size="0.2 0.2 0.2"/></Shape></CollidableShape></RigidBody>
+<CollisionCollection containerField="collider" appliedParameters='"BOUNCE" "FRICTION_COEFFICIENT-2"'><CollidableShape USE="GROUND_COL"/><CollidableShape USE="BLOCK_COL"/></CollisionCollection>
+</RigidBodyCollection>
+</Scene>
+</X3D>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
+<X3D profile="Full" version="4.0">
+<head><component name="RigidBodyPhysics" level="2"/><meta name="title" content="mass_ratio"/></head>
+<Scene>
+<MetadataSet name="physics:scene"><MetadataString name="name" value='"mass_ratio"'/><MetadataDouble name="authoredTimestep" value="0.0166666667"/><MetadataDouble name="duration" value="4"/></MetadataSet>
+<MetadataSet name="physics:expect"><MetadataString name="what" value='"1 : 100 : 1000 kg stack, heaviest on top"'/><MetadataDouble name="top_y" value="1.25"/><MetadataDouble name="max_drift" value="0.02"/></MetadataSet>
+<RigidBodyCollection DEF="WORLD" gravity="0 -9.81 0" iterations="10" errorCorrection="0.2" constantForceMix="1e-05" autoDisable="false">
+<RigidBody DEF="GROUND" mass="0" fixed="true" position="0 -0.5 0" orientation="0 0 1 0" linearVelocity="0 0 0" angularVelocity="0 0 0"><MetadataSet name="physics:material" containerField="metadata"><MetadataDouble name="friction" value="0.6"/><MetadataDouble name="restitution" value="0"/></MetadataSet><CollidableShape containerField="geometry" DEF="GROUND_COL"><Shape containerField="shape"><Box size="20 1 20"/></Shape></CollidableShape></RigidBody>
+<RigidBody DEF="M0" mass="1" fixed="false" position="0 0.25 0" orientation="0 0 1 0" linearVelocity="0 0 0" angularVelocity="0 0 0"><MetadataSet name="physics:material" containerField="metadata"><MetadataDouble name="friction" value="0.6"/><MetadataDouble name="restitution" value="0"/></MetadataSet><CollidableShape containerField="geometry" DEF="M0_COL"><Shape containerField="shape"><Box size="0.5 0.5 0.5"/></Shape></CollidableShape></RigidBody>
+<RigidBody DEF="M1" mass="100" fixed="false" position="0 0.75 0" orientation="0 0 1 0" linearVelocity="0 0 0" angularVelocity="0 0 0"><MetadataSet name="physics:material" containerField="metadata"><MetadataDouble name="friction" value="0.6"/><MetadataDouble name="restitution" value="0"/></MetadataSet><CollidableShape containerField="geometry" DEF="M1_COL"><Shape containerField="shape"><Box size="0.5 0.5 0.5"/></Shape></CollidableShape></RigidBody>
+<RigidBody DEF="M2" mass="1000" fixed="false" position="0 1.25 0" orientation="0 0 1 0" linearVelocity="0 0 0" angularVelocity="0 0 0"><MetadataSet name="physics:material" containerField="metadata"><MetadataDouble name="friction" value="0.6"/><MetadataDouble name="restitution" value="0"/></MetadataSet><CollidableShape containerField="geometry" DEF="M2_COL"><Shape containerField="shape"><Box size="0.5 0.5 0.5"/></Shape></CollidableShape></RigidBody>
+<CollisionCollection containerField="collider" appliedParameters='"BOUNCE" "FRICTION_COEFFICIENT-2"'><CollidableShape USE="GROUND_COL"/><CollidableShape USE="M0_COL"/><CollidableShape USE="M1_COL"/><CollidableShape USE="M2_COL"/></CollisionCollection>
+</RigidBodyCollection>
+</Scene>
+</X3D>

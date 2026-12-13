@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
+<X3D profile="Full" version="4.0">
+<head><component name="RigidBodyPhysics" level="2"/><meta name="title" content="tunnel"/></head>
+<Scene>
+<MetadataSet name="physics:scene"><MetadataString name="name" value='"tunnel"'/><MetadataDouble name="authoredTimestep" value="0.0166666667"/><MetadataDouble name="duration" value="0.25"/></MetadataSet>
+<MetadataSet name="physics:expect"><MetadataString name="what" value='"60 m/s ball vs 2 cm wall (1 m per step at 60 Hz): CCD must stop it"'/><MetadataDouble name="wall_x" value="0.0"/></MetadataSet>
+<RigidBodyCollection DEF="WORLD" gravity="0 0 0" iterations="10" errorCorrection="0.2" constantForceMix="1e-05" autoDisable="false">
+<RigidBody DEF="WALL" mass="0" fixed="true" position="0 1 0" orientation="0 0 1 0" linearVelocity="0 0 0" angularVelocity="0 0 0"><MetadataSet name="physics:material" containerField="metadata"><MetadataDouble name="friction" value="0"/><MetadataDouble name="restitution" value="0.5"/></MetadataSet><CollidableShape containerField="geometry" DEF="WALL_COL"><Shape containerField="shape"><Box size="0.02 2 2"/></Shape></CollidableShape></RigidBody>
+<RigidBody DEF="BULLET" mass="0.1" fixed="false" position="-2 1 0" orientation="0 0 1 0" linearVelocity="60 0 0" angularVelocity="0 0 0"><MetadataSet name="physics:material" containerField="metadata"><MetadataDouble name="friction" value="0"/><MetadataDouble name="restitution" value="0.5"/></MetadataSet><MetadataSet name="physics:ccd"><MetadataBoolean name="enabled" value="true"/></MetadataSet><CollidableShape containerField="geometry" DEF="BULLET_COL"><Shape containerField="shape"><Sphere radius="0.05"/></Shape></CollidableShape></RigidBody>
+<CollisionCollection containerField="collider" appliedParameters='"BOUNCE" "FRICTION_COEFFICIENT-2"'><CollidableShape USE="WALL_COL"/><CollidableShape USE="BULLET_COL"/></CollisionCollection>
+</RigidBodyCollection>
+</Scene>
+</X3D>

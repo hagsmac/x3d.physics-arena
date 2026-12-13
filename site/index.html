@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physics Arena · eighteen engines, one X3D scene</title>
+<meta name="description" content="Rapier (WASM and native Rust), Havok, PhysX 5, Jolt, Bullet, cannon-es, Oimo, MuJoCo, Project Chrono and six NVIDIA Newton solvers, driven from the same X3D RigidBodyPhysics files, scored against analytic answers, and replayed as X3D.">
+<!-- X_ITE 16.7.0, vendored (no CDN request): x3d.demo already ships it with the MuJoCo bridge -->
+<script src="../../x3d-mujoco-bridge/v1/vendor/x_ite/x_ite.min.js"></script>
+<style>
+:root{--bg:#07090e;--bg2:#0c1018;--panel:#111723;--line:#1f2838;--fg:#e8edf6;--mut:#8b97ab;--dim:#5c6678;--acc:#ff8a3d;--acc2:#ffc14d;--ok:#3ddc97;--near:#ffc14d;--far:#ff5d6c;--blew:#ff2d55;--cyan:#4fd8ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1a1030 0%,transparent 60%),radial-gradient(900px 500px at -10% 10%,#0d2430 0%,transparent 55%),var(--bg);color:var(--fg);font:15px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1320px;margin:auto;padding:22px 18px 80px}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+a{color:var(--cyan)}
+header{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;margin:8px 0 14px}
+.kicker{font:600 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:clamp(28px,4.2vw,50px);line-height:1.04;margin:.25em 0 .2em;letter-spacing:-.02em;background:linear-gradient(92deg,#fff 0%,#ffd7b0 45%,#ff8a3d 70%,#ff5d6c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--mut);max-width:82ch;margin:0}.lede b{color:var(--fg)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:linear-gradient(180deg,#141b29,#0e131d);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.stat .n{font:700 26px/1 "JetBrains Mono",monospace;color:#fff}.stat .l{font-size:11px;color:var(--mut);margin-top:4px;text-transform:uppercase;letter-spacing:.12em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 13px;font:600 12.5px/1 "JetBrains Mono",monospace;cursor:pointer;transition:.15s}
+.tab:hover{color:var(--fg);border-color:#33405a}.tab.on{color:#101114;background:linear-gradient(90deg,var(--acc2),var(--acc));border-color:transparent}
+.stage{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#05070b;box-shadow:0 30px 80px -40px rgba(255,138,61,.35),inset 0 0 0 1px rgba(255,255,255,.02)}
+.stage x3d-canvas{display:block;width:100%;height:min(66vh,640px)}
+.hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.pill{pointer-events:auto;background:rgba(8,10,16,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:6px 10px;font-size:12.5px}
+.pill b{color:#fff}.pill .mono{color:var(--mut)}
+.controls{position:absolute;left:12px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+button{background:rgba(17,23,35,.92);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:600 12.5px/1 "JetBrains Mono",monospace;cursor:pointer}
+button:hover{border-color:var(--acc)}button.on{border-color:var(--acc);color:var(--acc2)}
+.engines{position:absolute;right:10px;bottom:10px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:60%;pointer-events:auto}
+.chip{font:600 11px/1 "JetBrains Mono",monospace;padding:5px 8px;border-radius:7px;background:rgba(8,10,16,.85);border:1px solid rgba(255,255,255,.08);cursor:pointer;color:var(--fg)}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chip:hover,.chip.on{border-color:var(--acc)}
+section{margin-top:34px}h2{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}h2+p{color:var(--mut);margin:0 0 14px;max-width:90ch}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,#111826,#0d121c);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:14.5px}.card p{margin:.35em 0;color:var(--mut);font-size:13.5px}.card p b{color:var(--fg)}
+table.m{border-collapse:separate;border-spacing:3px;width:100%;font:12px/1.2 "JetBrains Mono",monospace}
+table.m th{color:var(--mut);font-weight:600;text-align:left;padding:4px 6px;white-space:nowrap}
+table.m th.s{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;height:96px;padding:4px 2px;cursor:pointer}
+table.m td{border-radius:6px;padding:6px 4px;text-align:center;cursor:pointer;min-width:56px;transition:transform .1s}
+table.m td:hover{transform:scale(1.07);outline:1px solid #fff3}
+td.PASS{background:linear-gradient(180deg,#1f8a5f,#146c48);color:#dfffee}td.NEAR{background:linear-gradient(180deg,#9a7418,#7a5a10);color:#fff4d6}
+td.FAR{background:linear-gradient(180deg,#8a2433,#6a1a26);color:#ffe1e5}td.BLEW{background:repeating-linear-gradient(45deg,#5a0f1c,#5a0f1c 6px,#3a0a12 6px,#3a0a12 12px);color:#ff9aab}
+td.none{background:#141a26;color:var(--dim)}td .up{font-size:10px;opacity:.85}
+td.eng{text-align:left;background:none;cursor:default;white-space:nowrap;color:var(--fg)}td.eng i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+td.score{background:none;color:var(--mut);cursor:default}
+.tip{position:fixed;z-index:9;pointer-events:none;background:#0b0f17f2;border:1px solid #2b3550;border-radius:10px;padding:8px 10px;font-size:12.5px;max-width:380px;box-shadow:0 10px 30px #0008;display:none}
+.tip b{color:#fff}.tip .mono{color:var(--mut);font-size:11.5px}
+canvas.chart{width:100%;height:300px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font:11.5px "JetBrains Mono",monospace;color:var(--mut);margin-top:6px}
+.legend span i{display:inline-block;width:10px;height:3px;margin-right:5px;vertical-align:3px}
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.finding .tag{font:600 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:12.5px "JetBrains Mono",monospace}
+.flow .box{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 11px}.flow .arr{color:var(--acc)}
+.eq{font:14px "JetBrains Mono",monospace;background:#0a0e15;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;color:#ffe6cc;overflow-x:auto}
+footer{margin-top:40px;color:var(--dim);font-size:12.5px}
+select{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:12px "JetBrains Mono",monospace}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="kicker">X3D Rigid Body Physics · conformance arena · v2</div>
+    <h1>Eighteen physics engines,<br>one X3D scene.</h1>
+    <p class="lede">Every engine below is driven from the <b>same X3D RigidBodyPhysics file</b>, scored against the <b>analytic answer</b> that file carries, and replayed here <b>as X3D animation</b>, so no physics runs in this page at all. Rapier (WebAssembly and native Rust), Havok, PhysX 5, Jolt, Bullet, cannon-es, Oimo, MuJoCo, Project Chrono and six NVIDIA Newton solvers.</p>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div class="stage">
+  <x3d-canvas id="x3d" splashScreen="false" contextMenu="false" notifications="false"></x3d-canvas>
+  <div class="hud"><div class="pill" id="what"></div><div class="pill mono" id="clock">loading…</div></div>
+  <div class="controls">
+    <button id="restart">⟲ restart</button><button id="wall" class="on">▦ all engines</button>
+  </div>
+  <div class="engines" id="chips"></div>
+</div>
+
+<section>
+  <h2>The verdict matrix</h2>
+  <p>Each cell is one engine on one test at the scene's authored 60 Hz step, graded against physics: PASS within tolerance, NEAR within 3×, FAR beyond. An arrow shows what four substeps (240 Hz) changed. Hover for the measurement, click to watch that engine.</p>
+  <div class="card" style="overflow-x:auto"><table class="m" id="matrix"></table></div>
+</section>
+
+<section class="grid2">
+  <div>
+    <h2>Energy, engine by engine</h2>
+    <p id="kecap">Total kinetic energy of the selected test. Where physics says energy is conserved, a flat line is the right answer.</p>
+    <div class="card"><canvas class="chart" id="ke"></canvas><div class="legend" id="kelegend"></div></div>
+  </div>
+  <div>
+    <h2>Cost of one step</h2>
+    <p>Median wall time per 1/60 s step on an Apple M3, single thread, log scale. Native Rust Rapier vs its WebAssembly build is the same engine twice.</p>
+    <div class="card"><canvas class="chart" id="speed"></canvas>
+      <div style="margin-top:6px"><select id="speedScene"></select> <select id="speedSub"><option value="1">1 substep</option><option value="4">4 substeps</option></select></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Co-simulation: lending MuJoCo's discipline to a game engine</h2>
+  <p>A fast engine keeps time; MuJoCo (RK4) shadows the same X3D scene as the authority. This is <b>DIS dead reckoning applied to physics</b>: when the fast engine's pose drifts more than 5 mm or 1°, it receives an "entity state update" and snaps to the authority. The update rate is the price of borrowed accuracy, and the diagnosis of what the fast engine gets wrong.</p>
+  <div class="grid2">
+    <div class="card"><canvas class="chart" id="cosim"></canvas><div class="legend" id="coslegend"></div>
+      <div style="margin-top:6px"><select id="cosSel"></select></div></div>
+    <div class="card" id="cosTable"></div>
+  </div>
+</section>
+
+<section>
+  <h2>What the arena found</h2>
+  <p>Measured on this machine, from the runs above; every number is reproducible from the X3D scenes and the adapters.</p>
+  <div class="findings" id="findings"></div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <div class="card">
+    <div class="flow"><span class="box">X3D 4.0 RigidBodyCollection<br><span style="color:var(--mut)">+ physics:* MetadataSet</span></span><span class="arr">→</span><span class="box">engine-neutral scene<br><span style="color:var(--mut)">SI units, Y up</span></span><span class="arr">→</span><span class="box">18 adapters<br><span style="color:var(--mut)">Node · Python · Rust</span></span><span class="arr">→</span><span class="box">trajectories</span><span class="arr">→</span><span class="box">analytic scorer</span><span class="arr">→</span><span class="box">X3D replay<br><span style="color:var(--mut)">TimeSensor + interpolators</span></span></div>
+    <p style="margin-top:12px">X3D's physics knobs are ODE's: <b>errorCorrection</b> (ERP) and <b>constantForceMix</b> (CFM), which only mean something at a given step h. The arena converts them to physical stiffness and damping, and from there to each solver's own language:</p>
+    <div class="eq">ERP = hk/(hk+c),  CFM = 1/(hk+c)   ⇒   k = ERP/(h·CFM),  c = (1−ERP)/CFM</div>
+    <div class="eq">MuJoCo has no restitution: bounce e ↦ solref dampratio ζ = −ln e / √(π² + ln² e), contact time ≥ 5 steps</div>
+    <div class="eq">Bullet multiplies coefficients: X3D's one μ per contact ↦ √μ on each body (otherwise μ becomes μ²)</div>
+    <p>Fairness rules: every engine takes the same outer step; damping is zeroed and gyroscopic torque enabled wherever an engine exposes the knob; every changed setting is recorded with the run. Substepping splits each step into n equal inner steps on every engine alike.</p>
+  </div>
+</section>
+
+<footer>
+  Built by the x3d.physics-arena (scenes, adapters, scorer and replays are open). Earlier version: <a href="../v1/index.html">four engines, v1</a>. Rendering: X_ITE 16.7.0.
+</footer>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+"use strict";
+const COLORS = {rapier:"#5fd4a0","rapier-native":"#8cf2bf",havok:"#fa8c40",physx:"#76ba52",jolt:"#f25972",bullet:"#7aa6ff","bullet-direct":"#5a73cc",cannon:"#8c99ff",oimo:"#d899f2",mujoco:"#33bff2","mujoco-rk4":"#73e0ff",chrono:"#ffd14d","newton-xpbd":"#bff259","newton-semi":"#99cc4d","newton-featherstone":"#80e680","newton-mujoco":"#59e6cc","newton-kamino":"#e6e680","newton-steel":"#bfc7d9"};
+const ORDER = Object.keys(COLORS);
+const SCENES = [["bounce","Bounce","restitution: rebound apex = e² × drop"],["pendulum","Pendulum","period and energy of a hinged rod"],["incline_slide","Incline, slides","a = g(sin θ − μ cos θ), μ 0.3"],["incline_stick","Incline, sticks","μ 0.7 ≥ tan 30°: must not move"],["stack10","Ten-box stack","solver stability"],["mass_ratio","1 : 100 : 1000","heavy on light: the classic killer"],["cradle","Newton's cradle","sequential impulse transfer, e = 1"],["dzhanibekov","Dzhanibekov","intermediate-axis flip; |L| and E conserved"],["tunnel","Tunnelling","60 m/s ball vs 2 cm wall: CCD"]];
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); for (const k of kids) e.append(k); return e; };
+let DATA = null, scene = "dzhanibekov", browser = null, focus = null;
+
+async function main() {
+  DATA = await (await fetch("data/arena.json")).json();
+  const engines = [...new Set(DATA.results.map((r) => r.engine))].filter((e) => !e.startsWith("cosim-"));
+  const s1 = DATA.results.filter((r) => r.substeps === 1 && !r.engine.startsWith("cosim-"));
+  const stats = [[engines.length, "engines"], [SCENES.length, "X3D tests"], [DATA.results.filter((r) => !r.engine.startsWith("cosim-")).length, "scored runs"], [s1.filter((r) => r.verdict === "PASS").length, "passes at 60 Hz"], [DATA.cosim.length, "co-sim runs"]];
+  for (const [n, l] of stats) $("stats").append(el("div", { className: "stat" }, el("div", { className: "n", textContent: n }), el("div", { className: "l", textContent: l })));
+  for (const [id, label] of SCENES) $("tabs").append(el("button", { className: "tab" + (id === scene ? " on" : ""), textContent: label, onclick: () => pick(id) }));
+  buildMatrix(engines);
+  for (const [id, label] of SCENES) $("speedScene").append(el("option", { value: id, textContent: label }));
+  $("speedScene").value = "stack10"; $("speedScene").onchange = $("speedSub").onchange = drawSpeed;
+  buildCosim(); buildFindings();
+  const canvas = $("x3d");
+  browser = canvas.browser;
+  $("restart").onclick = restart;
+  $("wall").onclick = () => bindView(null);
+  await pick(scene);
+  drawSpeed();
+  addEventListener("resize", () => { drawKE(); drawSpeed(); drawCosim(); });
+}
+
+async function pick(id, engine = null) {
+  scene = id;
+  for (const b of $("tabs").children) b.classList.toggle("on", b.textContent === SCENES.find((s) => s[0] === id)[1]);
+  const meta = SCENES.find((s) => s[0] === id);
+  $("what").replaceChildren(el("b", { textContent: meta[1] }), document.createTextNode("  ·  " + meta[2]));
+  $("clock").textContent = "loading X3D…";
+  try {
+    await browser.loadURL(new X3D.MFString("data/" + id + ".x3d"));
+    $("clock").textContent = id + ".x3d · replayed by X_ITE";
+  } catch (e) { $("clock").textContent = "X3D failed to load: " + e; }
+  const series = await (await fetch("data/" + id + ".series.json")).json();
+  window.__series = series;
+  $("chips").replaceChildren(...Object.keys(series.ke).map((e) => { const c = el("span", { className: "chip" }, el("i"), document.createTextNode(e)); c.firstChild.style.background = COLORS[e] || "#888"; c.onclick = () => bindView(e); c.dataset.e = e; return c; }));
+  drawKE();
+  bindView(engine);
+}
+
+function bindView(engine) {
+  focus = engine;
+  for (const c of $("chips").children) c.classList.toggle("on", c.dataset.e === engine);
+  $("wall").classList.toggle("on", !engine);
+  try {
+    const vp = browser.currentScene.getNamedNode(engine ? "VP_" + engine.replace(/-/g, "_") : "WALL");
+    vp.set_bind = true;
+  } catch (e) { /* scene not ready */ }
+  drawKE();
+}
+function restart() { try { browser.currentScene.getNamedNode("CLOCK").startTime = browser.currentTime; } catch (e) {} }
+
+function buildMatrix(engines) {
+  const t = $("matrix");
+  const head = el("tr", {}, el("th", { textContent: "engine" }));
+  for (const [id, label] of SCENES) { const th = el("th", { className: "s", textContent: label, title: id }); th.onclick = () => pick(id); head.append(th); }
+  head.append(el("th", { textContent: "pass" }));
+  t.append(head);
+  const ord = ORDER.filter((e) => engines.includes(e));
+  const passCount = (e) => DATA.results.filter((r) => r.engine === e && r.substeps === 1 && r.verdict === "PASS").length;
+  ord.sort((a, b) => passCount(b) - passCount(a));
+  for (const e of ord) {
+    const tr = el("tr");
+    const name = el("td", { className: "eng" }, el("i"), document.createTextNode(e)); name.firstChild.style.background = COLORS[e];
+    tr.append(name);
+    for (const [id] of SCENES) {
+      const r1 = DATA.results.find((r) => r.engine === e && r.scene === id && r.substeps === 1);
+      const r4 = DATA.results.find((r) => r.engine === e && r.scene === id && r.substeps === 4);
+      const v = r1 ? r1.verdict : "none";
+      const td = el("td", { className: v === "BLEW UP" ? "BLEW" : v });
+      td.append(document.createTextNode(v === "BLEW UP" ? "BLEW" : v === "none" ? "·" : v));
+      if (r4 && r1 && r4.verdict !== r1.verdict) td.append(el("div", { className: "up", textContent: "→ " + r4.verdict + " @4" }));
+      td.onmousemove = (ev) => tip(ev, e, id, r1, r4);
+      td.onmouseleave = () => ($("tip").style.display = "none");
+      td.onclick = () => { pick(id, e); $("x3d").scrollIntoView({ block: "center" }); };
+      tr.append(td);
+    }
+    tr.append(el("td", { className: "score", textContent: passCount(e) + "/" + SCENES.length }));
+    t.append(tr);
+  }
+}
+
+function tip(ev, e, id, r1, r4) {
+  const t = $("tip");
+  t.replaceChildren(el("b", { textContent: e + " · " + id }), el("div", { textContent: r1 ? r1.headline || r1.verdict : "not run" }));
+  if (r4) t.append(el("div", { className: "mono", textContent: "4 substeps: " + (r4.headline || r4.verdict) }));
+  if (r1) {
+    t.append(el("div", { className: "mono", textContent: r1.version }));
+    const s = r1.settings || {};
+    t.append(el("div", { className: "mono", textContent: Object.entries(s).slice(0, 4).map(([k, v]) => k + ": " + v).join(" · ") }));
+    t.append(el("div", { className: "mono", textContent: "step median " + r1.median_ms + " ms, p99 " + r1.p99_ms + " ms" }));
+  }
+  t.style.display = "block";
+  t.style.left = Math.min(ev.clientX + 14, innerWidth - 400) + "px";
+  t.style.top = ev.clientY + 14 + "px";
+}
+
+function setupCanvas(c) {
+  const dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  g.font = "11px JetBrains Mono, monospace"; return [g, w, h];
+}
+function axes(g, w, h, x0, y0, x1, y1, fx, fy, log = false) {
+  g.strokeStyle = "#1f2838"; g.fillStyle = "#5c6678"; g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = 14 + (h - 40) * (1 - i / 4);
+    g.beginPath(); g.moveTo(44, y); g.lineTo(w - 8, y); g.stroke();
+    const v = log ? Math.pow(10, Math.log10(y0) + (Math.log10(y1) - Math.log10(y0)) * i / 4) : y0 + (y1 - y0) * i / 4;
+    g.fillText(fy(v), 2, y + 4);
+  }
+}
+
+function drawKE() {
+  const s = window.__series; if (!s) return;
+  const [g, w, h] = setupCanvas($("ke"));
+  // scale to the typical engine, not the one that exploded: 3x the median engine's peak (exploders are clipped)
+  const peaks = Object.values(s.ke).filter(Boolean).map((k) => Math.max(...k.filter(isFinite))).sort((a, b) => a - b);
+  const med = peaks.length ? peaks[peaks.length >> 1] : 1;
+  const top = Math.max(1e-3, Math.min(peaks[peaks.length - 1] || 1, 3 * med)) * 1.08;
+  axes(g, w, h, 0, 0, s.duration, top, null, (v) => v.toFixed(v < 10 ? 2 : 0) + " J");
+  const X = (i, n) => 44 + (w - 52) * i / Math.max(1, n - 1), Y = (v) => 14 + (h - 40) * (1 - Math.min(v, top) / top);
+  const legend = [];
+  for (const [e, k] of Object.entries(s.ke)) {
+    if (!k) { legend.push([e, "blew up"]); continue; }
+    g.strokeStyle = COLORS[e] || "#888"; g.globalAlpha = focus && focus !== e ? 0.18 : 0.95; g.lineWidth = focus === e ? 2.6 : 1.4;
+    g.beginPath(); k.forEach((v, i) => (i ? g.lineTo(X(i, k.length), Y(v)) : g.moveTo(X(i, k.length), Y(v)))); g.stroke();
+    legend.push([e, ""]);
+  }
+  g.globalAlpha = 1; g.fillStyle = "#5c6678"; g.fillText("t = " + s.duration + " s", w - 70, h - 8);
+  $("kelegend").replaceChildren(...legend.map(([e, note]) => { const sp = el("span", {}, el("i"), document.createTextNode(e + (note ? " (" + note + ")" : ""))); sp.firstChild.style.background = COLORS[e]; return sp; }));
+}
+
+function drawSpeed() {
+  const sc = $("speedScene").value, sub = +$("speedSub").value;
+  const rows = DATA.results.filter((r) => r.scene === sc && r.substeps === sub && !r.engine.startsWith("cosim-") && r.median_ms > 0).sort((a, b) => a.median_ms - b.median_ms);
+  const [g, w, h] = setupCanvas($("speed"));
+  if (!rows.length) return;
+  const lo = Math.pow(10, Math.floor(Math.log10(rows[0].median_ms))), hi = Math.pow(10, Math.ceil(Math.log10(rows[rows.length - 1].median_ms)));
+  const bh = Math.max(8, (h - 20) / rows.length - 3);
+  rows.forEach((r, i) => {
+    const y = 6 + i * (bh + 3), x0 = 150, L = (v) => x0 + (w - x0 - 70) * (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo));
+    g.fillStyle = COLORS[r.engine] || "#888"; g.globalAlpha = 0.9;
+    g.fillRect(x0, y, Math.max(2, L(r.median_ms) - x0), bh); g.globalAlpha = 1;
+    g.fillStyle = "#c9d1de"; g.fillText(r.engine, 4, y + bh - 2);
+    g.fillStyle = "#8b97ab"; g.fillText(r.median_ms < 0.1 ? (r.median_ms * 1000).toFixed(1) + " µs" : r.median_ms.toFixed(2) + " ms", L(r.median_ms) + 6, y + bh - 2);
+  });
+}
+
+function buildCosim() {
+  const sel = $("cosSel");
+  const runs = DATA.cosim.filter((c) => c.policy !== "free");
+  runs.forEach((c, i) => sel.append(el("option", { value: i, textContent: c.engine.replace("cosim-", "") + " · " + c.scene })));
+  const best = runs.findIndex((c) => c.engine === "cosim-havok-dr" && c.scene === "dzhanibekov");
+  if (best >= 0) sel.value = best;
+  sel.onchange = drawCosim;
+  const t = el("table", { className: "m" });
+  t.append(el("tr", {}, ...["fast engine · test", "policy", "updates", "max error", "fast / authority ms"].map((x) => el("th", { textContent: x }))));
+  for (const c of DATA.cosim) {
+    const tr = el("tr");
+    const name = el("td", { className: "eng" }, el("i"), document.createTextNode(c.engine.replace("cosim-", "").replace(/-(free|shadow|dr)$/, "") + " · " + c.scene)); name.firstChild.style.background = COLORS[c.engine.replace("cosim-", "").replace(/-(free|shadow|dr)$/, "")] || "#888";
+    const pol = { free: "alone", shadow: "measured", dr: "dead reckoning" }[c.policy];
+    tr.append(name, el("td", { className: "score", textContent: pol }), el("td", { className: c.policy === "dr" ? "NEAR" : "none", textContent: c.policy === "dr" ? c.updates + " (" + (100 * c.rate).toFixed(1) + "%)" : "·" }),
+      el("td", { className: c.max_err_deg > 5 || c.max_err_mm > 50 ? "FAR" : "PASS", textContent: c.max_err_mm.toFixed(1) + " mm / " + c.max_err_deg.toFixed(1) + "°" }),
+      el("td", { className: "score", textContent: c.fast_ms.toFixed(0) + " / " + c.authority_ms.toFixed(0) }));
+    t.append(tr);
+  }
+  $("cosTable").replaceChildren(el("h3", { textContent: "Every co-simulated run" }), t);
+  drawCosim();
+}
+
+function drawCosim() {
+  const runs = DATA.cosim.filter((c) => c.policy !== "free");
+  const c = runs[+$("cosSel").value || 0]; if (!c) return;
+  const twin = DATA.cosim.find((x) => x.scene === c.scene && x.engine.replace(/-(shadow|dr)$/, "") === c.engine.replace(/-(shadow|dr)$/, "") && x.policy !== c.policy && x.policy !== "free");
+  const [g, w, h] = setupCanvas($("cosim"));
+  const all = [c, twin].filter(Boolean);
+  let max = 1; for (const r of all) for (const s of r.sync) max = Math.max(max, s[2]);
+  const T = Math.max(...c.sync.map((s) => s[0]));
+  axes(g, w, h, 0, 0, T, max * 1.1, null, (v) => v.toFixed(v < 10 ? 1 : 0) + "°");
+  const X = (t) => 44 + (w - 52) * t / T, Y = (v) => 14 + (h - 40) * (1 - v / (max * 1.1));
+  for (const r of all) {
+    g.strokeStyle = r.policy === "dr" ? "#3ddc97" : "#ff5d6c"; g.lineWidth = 1.6;
+    g.beginPath(); r.sync.forEach((s, i) => (i ? g.lineTo(X(s[0]), Y(s[2])) : g.moveTo(X(s[0]), Y(s[2])))); g.stroke();
+    if (r.policy === "dr") { g.fillStyle = "#ffc14d"; for (const s of r.sync) if (s[3]) g.fillRect(X(s[0]) - 0.5, h - 24, 1.2, 8); }
+  }
+  $("coslegend").replaceChildren(...[["#ff5d6c", "free-running divergence from MuJoCo"], ["#3ddc97", "with dead reckoning"], ["#ffc14d", "entity state update (snap)"]].map(([col, t]) => { const sp = el("span", {}, el("i"), document.createTextNode(t)); sp.firstChild.style.background = col; return sp; }));
+}
+
+function buildFindings() {
+  const F = [
+    ["combine rules", "X3D means one μ per contact. Bullet multiplies.", "With μ = 0.3 on both bodies, Bullet slides at a = 4.18 m/s² (μ effectively 0.09) instead of 2.36, and bounces at e = 0.657 ≈ 0.8². Bullet is what X_ITE runs X3D physics on. Giving each body √μ fixes it: 2.38 m/s²."],
+    ["gyroscopic torque", "Havok and Bullet never flip the Dzhanibekov box.", "Spun about its intermediate axis, a free box must tumble. Jolt, PhysX, Rapier (WASM and native), MuJoCo-RK4 and Newton's Kamino flip twice in 10 s while conserving |L| and E to 0.1 %; Havok and Bullet keep spinning flat (no gyroscopic term)."],
+    ["integrators", "Same physics, opposite energy errors.", "On the free spinner at 60 Hz, Chrono gains 24 % energy, MuJoCo implicitfast loses 18 %, and MuJoCo RK4 keeps it to 0.0 %. The integrator, not the engine, decided."],
+    ["soft contacts", "MuJoCo's restitution needs time to exist.", "Mapping bounce to a damped contact (ζ = −ln e / √(π² + ln² e)) gives e = 0.815 for 0.8 at 240 Hz, but injects energy at 60 Hz, where a contact lasts 2–3 steps. The X3D → MuJoCo mapping needs a minimum contact duration, not just a formula."],
+    ["Rust", "Native Rapier is ~10× faster than its WASM build.", "The same engine, the same X3D scene: about 2 µs per step native vs 25 µs in WebAssembly for the bounce test, with matching verdicts on every test."],
+    ["co-simulation", "MuJoCo's physics, borrowed at 1 frame in 9.", "Havok shadowed by MuJoCo-RK4 under 1°/5 mm dead reckoning needs 65 state updates in 600 steps (10.8 %) to flip correctly; Bullet with direct friction on the incline needs 52 %: when the update rate is high, the fast engine's model is wrong, not just imprecise."],
+    ["conservation", "Havok creates momentum in the cradle.", "Five e = 1 balls: total momentum must stay 1.000 kg·m/s. Havok ends at 1.235. Oimo reproduces the textbook transfer exactly; most solvers spread the impulse while conserving momentum."],
+    ["the hard case", "1000 : 100 : 1 kg stacks collapse almost everywhere.", "Heavy on light is the classic solver killer. At 60 Hz only Chrono's complementarity solver holds it; MuJoCo's per-contact softness leaves the stack 47 cm short."],
+  ];
+  for (const [tag, title, body] of F) $("findings").append(el("div", { className: "card finding" }, el("div", { className: "tag", textContent: tag }), el("h3", { textContent: title }), el("p", { textContent: body })));
+}
+
+main().catch((e) => { $("clock").textContent = "error: " + e.message; console.error(e); });
+</script>
+</body>
+</html>
