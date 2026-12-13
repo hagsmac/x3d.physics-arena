@@ -53,11 +53,13 @@ class Body:
 @dataclass
 class Joint:
     name: str
-    kind: str                      # hinge | ball
+    kind: str                      # hinge | ball | slider
     body1: str
     body2: str
-    anchor: list[float]            # world, at bind time (X3D convention)
+    anchor: list[float]            # world, at bind time (X3D convention); slider: where body2's centre rests
     axis: list[float] = field(default_factory=lambda: [0.0, 0.0, 1.0])
+    spring: dict | None = None     # slider spring, compliance.Compliance as a dict (f, zeta, k, c, m_eff)
+    legacy: dict | None = None     # slider soft stop authored the X3D 4.0 way: {"erp", "cfm"}
 
 
 @dataclass
@@ -72,6 +74,7 @@ class Scene:
     bodies: list[Body]
     joints: list[Joint]
     expect: dict
+    contact: dict | None = None    # contact compliance for the collection (compliance.Compliance as a dict)
 
     # the survey's section 5.1: ODE knobs back to physics
     def spring(self, h: float | None = None) -> dict:
@@ -177,7 +180,30 @@ def parse_x3d(path: str) -> Scene:
             m9 = _vec(rb.get("inertia"), 9, [1, 0, 0, 0, 1, 0, 0, 0, 1])
             b.inertia = [m9[0], m9[4], m9[8]]
         bodies.append(b)
+    from . import compliance as cp
+    authored_dt = float(head.get("authoredTimestep", 1 / 60))
+    erp, cfm = float(col.get("errorCorrection", "0.8")), float(col.get("constantForceMix", "0.0001"))
+    bodies_by = {b.name: b for b in bodies}
+    mass_of = lambda n: None if bodies_by[n].fixed else bodies_by[n].mass
     joints: list[Joint] = []
+    for j in col.iter("SliderJoint"):
+        b1 = re.sub(r"[^A-Za-z0-9_]", "_", j.find("./RigidBody[@containerField='body1']").get("USE") or "")[:64]
+        b2 = re.sub(r"[^A-Za-z0-9_]", "_", j.find("./RigidBody[@containerField='body2']").get("USE") or "")[:64]
+        axis = _vec(j.get("axis"), 3, [0, 1, 0])
+        n = math.sqrt(sum(a * a for a in axis)) or 1.0
+        axis = [a / n for a in axis]
+        jm = _meta(j).get("physics:compliance", {})
+        lo, hi = float(j.get("minSeparation", "0")), float(j.get("maxSeparation", "1"))
+        rest = float(jm.get("restSeparation", lo if lo == hi else 0.5 * (lo + hi)))
+        p1 = bodies_by[b1].position
+        m_eff = cp.effective_mass(mass_of(b1), mass_of(b2))
+        spring = cp.resolve(jm, m_eff, authored_dt)
+        legacy = None
+        if spring is None and lo == hi:   # X3D 4.0 soft stop: stopErrorCorrection + the collection's CFM
+            legacy = {"erp": float(j.get("stopErrorCorrection", "1")), "cfm": cfm}
+        joints.append(Joint(name=re.sub(r"[^A-Za-z0-9_]", "_", j.get("DEF", f"slider{len(joints)}"))[:64], kind="slider",
+                            body1=b1, body2=b2, anchor=[p1[i] + axis[i] * rest for i in range(3)], axis=axis,
+                            spring=spring.to_dict() if spring else None, legacy=legacy))
     for tag, kind in (("SingleAxisHingeJoint", "hinge"), ("BallJoint", "ball")):
         for j in col.iter(tag):
             b1 = j.find("./RigidBody[@containerField='body1']")
@@ -192,14 +218,26 @@ def parse_x3d(path: str) -> Scene:
         name=re.sub(r"[^A-Za-z0-9_-]", "_", str(head.get("name", path.rsplit("/", 1)[-1].removesuffix(".x3d"))))[:64],
         gravity=_vec(col.get("gravity"), 3, [0, -9.8, 0]),
         duration=float(head.get("duration", 3.0)),
-        authored_dt=float(head.get("authoredTimestep", 1 / 60)),
+        authored_dt=authored_dt,
         iterations=int(col.get("iterations", "10")),
-        erp=float(col.get("errorCorrection", "0.8")),
-        cfm=float(col.get("constantForceMix", "0.0001")),
+        erp=erp,
+        cfm=cfm,
         bodies=bodies,
         joints=joints,
         expect=meta.get("physics:expect", {}),
+        contact=_contact(root, bodies, authored_dt),
     )
+
+
+def _contact(root, bodies, h):
+    """Contact compliance on the CollisionCollection: physics:compliance, mass taken as the lightest dynamic body
+    (the one whose rest penetration the author is describing)."""
+    from . import compliance as cp
+    cc = root.find(".//CollisionCollection")
+    spec = _meta(cc).get("physics:compliance", {}) if cc is not None else {}
+    dyn = [b.mass for b in bodies if not b.fixed]
+    c = cp.resolve(spec, min(dyn) if dyn else 1.0, h)
+    return c.to_dict() if c else None
 
 
 # ---------------------------------------------------------------- IR -> X3D (authoring and replay)
@@ -265,12 +303,33 @@ def scene_to_x3d(sc: Scene) -> str:
             + (('<MetadataSet name="physics:ccd"><MetadataBoolean name="enabled" value="true"/></MetadataSet>') if b.ccd else "")
             + f'<CollidableShape containerField="geometry" DEF="{b.name}_COL"><Shape containerField="shape">{_geom(b.shape)}</Shape></CollidableShape>'
             + '</RigidBody>')
+    by = {b.name: b for b in sc.bodies}
     for j in sc.joints:
+        if j.kind == "slider":
+            p1 = by[j.body1].position
+            rest = sum((j.anchor[i] - p1[i]) * j.axis[i] for i in range(3))
+            if j.legacy:   # the X3D 4.0 way: a stop at the rest separation, softened by ERP and the collection's CFM
+                fields = f'minSeparation="{rest:.6g}" maxSeparation="{rest:.6g}" stopErrorCorrection="{j.legacy["erp"]:.6g}"'
+                md = ""
+            else:          # the proposal: physical units, loose stops
+                fields = f'minSeparation="{rest - 10:.6g}" maxSeparation="{rest + 10:.6g}"'
+                md = ('<MetadataSet name="physics:compliance" containerField="metadata">'
+                      f'<MetadataDouble name="frequency" value="{j.spring["f"]:.9g}"/>'
+                      f'<MetadataDouble name="dampingRatio" value="{j.spring["zeta"]:.9g}"/>'
+                      f'<MetadataDouble name="restSeparation" value="{rest:.9g}"/></MetadataSet>') if j.spring else ""
+            out.append(f'<SliderJoint DEF="{j.name}" containerField="joints" axis="{_f(j.axis)}" {fields}>{md}'
+                       f'<RigidBody USE="{j.body1}" containerField="body1"/><RigidBody USE="{j.body2}" containerField="body2"/></SliderJoint>')
+            continue
         tag = {"hinge": "SingleAxisHingeJoint", "ball": "BallJoint"}[j.kind]
         axis = f' axis="{_f(j.axis)}"' if j.kind == "hinge" else ""
         out.append(f'<{tag} DEF="{j.name}" containerField="joints" anchorPoint="{_f(j.anchor)}"{axis}>'
                    f'<RigidBody USE="{j.body1}" containerField="body1"/><RigidBody USE="{j.body2}" containerField="body2"/></{tag}>')
-    out.append('<CollisionCollection containerField="collider" appliedParameters=\'"BOUNCE" "FRICTION_COEFFICIENT-2"\'>'
+    cmd = ""
+    if sc.contact:
+        cmd = ('<MetadataSet name="physics:compliance" containerField="metadata">'
+               f'<MetadataDouble name="frequency" value="{sc.contact["f"]:.9g}"/>'
+               f'<MetadataDouble name="dampingRatio" value="{sc.contact["zeta"]:.9g}"/></MetadataSet>')
+    out.append('<CollisionCollection containerField="collider" appliedParameters=\'"BOUNCE" "FRICTION_COEFFICIENT-2"\'>' + cmd
                + "".join(f'<CollidableShape USE="{b.name}_COL"/>' for b in sc.bodies) + '</CollisionCollection>')
     out += ['</RigidBodyCollection>', '</Scene>', '</X3D>']
     return "\n".join(out) + "\n"

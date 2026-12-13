@@ -107,14 +107,63 @@ def tunnel():
                 expect={"what": "60 m/s ball vs 2 cm wall (1 m per step at 60 Hz): CCD must stop it", "wall_x": 0.0})
 
 
+# ------------------------------------------------------------------ compliance: physical units vs ERP/CFM
+# Not part of the nine above: these ask every engine for a spring or a soft contact of a given frequency and
+# damping ratio, and measure what comes out. The proposal's evidence (PROPOSAL-compliance.md).
+from . import compliance as cp   # noqa: E402
+
+
+def _osc(name, f, zeta, duration, legacy=False):
+    """1 kg block on a frictionless slider in zero g, held 0.1 m off a spring's rest point and let go."""
+    m, x0, rest = 1.0, 0.1, 0.5
+    anchor = Body("ANCHOR", Shape("sphere", [0.01]), mass=0, fixed=True, position=[0, 0, 0], friction=0)
+    blk = Body("BLOCK", Shape("box", [0.2, 0.2, 0.2]), mass=m, position=[rest + x0, 0, 0], friction=0)
+    c = cp.from_frequency(f, zeta, m)
+    j = Joint("SPRING", "slider", "ANCHOR", "BLOCK", [rest, 0, 0], [1, 0, 0], spring=None if legacy else c.to_dict())
+    sc = base(name, [anchor, blk], [j], duration=duration, gravity=(0, 0, 0),
+              expect={"what": f"damped oscillator, f = {f} Hz, zeta = {zeta}: x(t) = x0 e^(-zeta w t) cos(w_d t)",
+                      "f": f, "zeta": zeta, "x0": x0, "rest": rest, "f_damped": f * math.sqrt(1 - zeta * zeta),
+                      "w_h_at_60Hz": c.omega * H})
+    if legacy:   # X3D 4.0 can only say this as a soft stop: stopErrorCorrection plus the collection's CFM, at 60 Hz
+        erp, cfm = cp.to_erp_cfm(c, H)
+        j.legacy = {"erp": erp, "cfm": cfm}
+        sc.cfm = cfm
+        sc.expect["what"] += "; authored as ERP/CFM at 60 Hz"
+        sc.expect["erp"], sc.expect["cfm"] = erp, cfm
+    return sc
+
+
+def _rest(name, shape, f, zeta):
+    """Placed touching the floor at rest; the soft contact sinks to g / w^2 with a damped overshoot."""
+    m = 1.0
+    body = Body("BODY", shape, mass=m, position=[0, (shape.size[0] if shape.kind == "sphere" else shape.size[1] / 2), 0],
+                friction=0.5, restitution=0.0)
+    c = cp.from_frequency(f, zeta, m)
+    w = c.omega
+    delta = G / (w * w)
+    over = math.exp(-math.pi * zeta / math.sqrt(1 - zeta * zeta))
+    sc = base(name, [ground(0.5, 0.0), body], duration=2.0,
+              expect={"what": f"soft contact f = {f} Hz, zeta = {zeta}: sinks g/w^2, peaks (1 + overshoot) times that",
+                      "f": f, "zeta": zeta, "penetration": delta, "peak": delta * (1 + over),
+                      "contact_points": 1 if shape.kind == "sphere" else 4})
+    sc.contact = c.to_dict()
+    return sc
+
+
+COMPLIANCE = [lambda: _osc("spring_soft", 2.0, 0.1, 4.0),
+              lambda: _osc("spring_stiff", 20.0, 0.1, 1.0),
+              lambda: _osc("spring_legacy", 2.0, 0.1, 4.0, legacy=True),
+              lambda: _rest("soft_rest", Shape("sphere", [0.1]), 5.0, 0.5),
+              lambda: _rest("soft_rest_box", Shape("box", [0.2, 0.2, 0.2]), 5.0, 0.5)]
+
 SUITE = [bounce, pendulum, lambda: incline(0.3, "incline_slide"), lambda: incline(0.7, "incline_stick"),
          stack10, mass_ratio, cradle, dzhanibekov, tunnel]
 
 
-def build(out="scenes"):
+def build(out="scenes", suite=None):
     os.makedirs(out, exist_ok=True)
     names = []
-    for make in SUITE:
+    for make in suite or SUITE + COMPLIANCE:
         sc = make()
         with open(os.path.join(out, sc.name + ".x3d"), "w") as f:
             f.write(scene_to_x3d(sc))

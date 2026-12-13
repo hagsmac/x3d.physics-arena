@@ -82,6 +82,10 @@ def mujoco_engine(sc, h_inner, integrator="implicitfast"):
         # steps at 60 Hz. So bouncy contacts get a contact time of >= 5 steps (and >= 0.08 s); others stay stiff.
         tc = max(0.08, 5.0 * h_inner) if e > 0 else max(0.02, 2.5 * h_inner)
         sol = f'solref="{tc:.5g} {zeta_for_restitution(e):.5g}"'
+        if sc.get("contact"):   # physical contact compliance: direct, mass-normalised form, impedance pinned near 1
+            w = 2 * math.pi * sc["contact"]["f"]
+            # impedance at MuJoCo's floor: rest sink = (1 - d) g / w^2 (see compliance.mujoco_solref)
+            sol = f'solref="{-w * w:.9g} {-2 * sc["contact"]["zeta"] * w:.9g}" solimp="0.0001 0.0001 0.001 0.5 2" margin="0"'
         fr = f'friction="{b["friction"]:.5g} 0.005 0.0001"'
         if s["kind"] == "box":
             g = f'type="box" size="{" ".join(f"{x / 2:.6g}" for x in s["size"])}"'
@@ -99,7 +103,15 @@ def mujoco_engine(sc, h_inner, integrator="implicitfast"):
             continue
         I = inertia(b)
         inert = f'<inertial pos="0 0 0" mass="{b["mass"]:.9g}" diaginertia="{I[0]:.9g} {I[1]:.9g} {I[2]:.9g}"/>'
-        if b["name"] in hinge_child:
+        if b["name"] in hinge_child and hinge_child[b["name"]]["kind"] == "slider":
+            j = hinge_child[b["name"]]
+            if not j.get("spring"):
+                raise ValueError("MuJoCo has no ERP/CFM: a legacy soft stop is not expressible")
+            ax = qrot(qconj(b["orientation"]), j["axis"])
+            ref = sum((j["anchor"][i] - b["position"][i]) * j["axis"][i] for i in range(3))   # qpos 0 = initial pose
+            jt = (f'<joint name="{j["name"]}" type="slide" axis="{ax[0]:.9g} {ax[1]:.9g} {ax[2]:.9g}" '
+                  f'stiffness="{j["spring"]["k"]:.9g}" damping="{j["spring"]["c"]:.9g}" springref="{ref:.9g}"/>')
+        elif b["name"] in hinge_child:
             j = hinge_child[b["name"]]
             a = local(b, j["anchor"])
             ax = qrot(qconj(b["orientation"]), j["axis"])
@@ -147,7 +159,11 @@ def mujoco_engine(sc, h_inner, integrator="implicitfast"):
 # ============================================================ Project Chrono (NSC complementarity, maximal coordinates)
 def chrono_engine(sc, h_inner):
     import pychrono as ch
-    sysm = ch.ChSystemNSC()
+    con = sc.get("contact")
+    sysm = ch.ChSystemSMC() if con else ch.ChSystemNSC()
+    if con:   # penalty contact, linear (Hooke): kn = k; Chrono multiplies gn by the pair's effective mass, so gn = c / m
+        sysm.SetContactForceModel(ch.ChSystemSMC.Hooke)
+        sysm.UseMaterialProperties(False)
     sysm.SetCollisionSystemType(ch.ChCollisionSystem.Type_BULLET)
     sysm.SetGravitationalAcceleration(ch.ChVector3d(*sc["gravity"]))
     sysm.SetSolverType(ch.ChSolver.Type_BARZILAIBORWEIN)
@@ -155,11 +171,14 @@ def chrono_engine(sc, h_inner):
     sysm.SetMaxPenetrationRecoverySpeed(1.0)
     V = lambda v: ch.ChVector3d(*v)
     Q = lambda q: ch.ChQuaterniond(q[3], q[0], q[1], q[2])
+    by_name = {b["name"]: b for b in sc["bodies"]}
     H = {}
     for b in sc["bodies"]:
-        mat = ch.ChContactMaterialNSC()
+        mat = ch.ChContactMaterialSMC() if con else ch.ChContactMaterialNSC()
         mat.SetFriction(b["friction"])
         mat.SetRestitution(b["restitution"])
+        if con:
+            mat.SetKn(con["k"]); mat.SetGn(con["c"] / con["m_eff"]); mat.SetKt(0.0); mat.SetGt(0.0)
         s = b["shape"]
         if s["kind"] == "box":
             body = ch.ChBodyEasyBox(*s["size"], 1000, False, True, mat)
@@ -180,6 +199,16 @@ def chrono_engine(sc, h_inner):
         sysm.Add(body)
         H[b["name"]] = body
     for j in sc["joints"]:
+        if j["kind"] == "slider":   # translational spring-damper, rest length 0.5 m so its direction never degenerates
+            if not j.get("spring"):
+                raise ValueError("Chrono has no ERP/CFM: a legacy soft stop is not expressible")
+            ax = np.array(j["axis"], float) / np.linalg.norm(j["axis"])
+            p1 = np.array(j["anchor"]) - 0.5 * ax
+            sp = ch.ChLinkTSDA()
+            sp.Initialize(H[j["body1"]], H[j["body2"]], False, V(p1.tolist()), V(by_name[j["body2"]]["position"]))
+            sp.SetRestLength(0.5); sp.SetSpringCoefficient(j["spring"]["k"]); sp.SetDampingCoefficient(j["spring"]["c"])
+            sysm.Add(sp)
+            continue
         # Chrono's revolute joint turns about the Z axis of its frame: align Z with the X3D hinge axis
         ax = np.array(j["axis"], float); ax /= np.linalg.norm(ax)
         z = np.array([0.0, 0.0, 1.0]); c = np.cross(z, ax); d = float(z @ ax)
@@ -196,7 +225,7 @@ def chrono_engine(sc, h_inner):
 
     return {
         "version": f"Project Chrono {getattr(ch, 'CHRONO_VERSION', '')} (pychrono, conda-forge)".replace("  ", " "),
-        "settings": {"system": "NSC (non-smooth, complementarity)", "solver": "Barzilai-Borwein", "collision": "Bullet-based",
+        "settings": {"system": "SMC (penalty, Hooke)" if con else "NSC (non-smooth, complementarity)", "solver": "Barzilai-Borwein", "collision": "Bullet-based",
                      "ccd": "none", "joints": "ChLinkLock (maximal coordinates)"},
         "step": lambda h: sysm.DoStepDynamics(h),
         "read": read,
@@ -213,9 +242,12 @@ def newton_engine(sc, h_inner, solver_name):
     idx = {}
     tf = lambda p, q: wp.transform(tuple(p), wp.quat(*q))
 
+    con = sc.get("contact")
+    kek = {"ke": con["k"], "kd": con["c"]} if con else {}   # penalty contact per point (semi-implicit, Featherstone)
+
     def shape(body, b):
         s = b["shape"]
-        cfg = newton.ModelBuilder.ShapeConfig(mu=b["friction"], restitution=b["restitution"], density=0.0)
+        cfg = newton.ModelBuilder.ShapeConfig(mu=b["friction"], restitution=b["restitution"], density=0.0, **kek)
         if s["kind"] == "box":
             B.add_shape_box(body, hx=s["size"][0] / 2, hy=s["size"][1] / 2, hz=s["size"][2] / 2, cfg=cfg)
         elif s["kind"] == "sphere":
@@ -227,7 +259,7 @@ def newton_engine(sc, h_inner, solver_name):
     for b in sc["bodies"]:
         if b["fixed"]:   # static geometry on the world body, placed by the shape transform
             s = b["shape"]
-            cfg = newton.ModelBuilder.ShapeConfig(mu=b["friction"], restitution=b["restitution"])
+            cfg = newton.ModelBuilder.ShapeConfig(mu=b["friction"], restitution=b["restitution"], **kek)
             x = tf(b["position"], b["orientation"])
             if s["kind"] == "box":
                 B.add_shape_box(-1, xform=x, hx=s["size"][0] / 2, hy=s["size"][1] / 2, hz=s["size"][2] / 2, cfg=cfg)
@@ -236,7 +268,18 @@ def newton_engine(sc, h_inner, solver_name):
             continue
         I = inertia(b)
         imat = wp.mat33(I[0], 0, 0, 0, I[1], 0, 0, 0, I[2])
-        if b["name"] in hinge_child:
+        if b["name"] in hinge_child and hinge_child[b["name"]]["kind"] == "slider":
+            j = hinge_child[b["name"]]
+            if not j.get("spring"):
+                raise ValueError("Newton has no ERP/CFM: a legacy soft stop is not expressible")
+            link = B.add_link(xform=tf(b["position"], b["orientation"]), mass=b["mass"], inertia=imat, lock_inertia=True)
+            shape(link, b)
+            jid = B.add_joint_prismatic(-1, link, parent_xform=wp.transform(tuple(j["anchor"]), wp.quat_identity()),
+                                        child_xform=wp.transform((0.0, 0.0, 0.0), wp.quat(*qconj(b["orientation"]))),
+                                        axis=tuple(j["axis"]), stiffness=j["spring"]["k"], damping=j["spring"]["c"], rest_q=0.0)
+            B.add_articulation([jid])
+            idx[b["name"]] = link
+        elif b["name"] in hinge_child:
             j = hinge_child[b["name"]]
             link = B.add_link(xform=tf(b["position"], b["orientation"]), mass=b["mass"], inertia=imat, lock_inertia=True)
             shape(link, b)
