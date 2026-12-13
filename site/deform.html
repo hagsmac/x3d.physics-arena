@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beyond rigid bodies: deformable replays in X3D</title>
+<style>
+  :root { color-scheme: dark; --bg: #0c0e14; --fg: #e6e8ef; --mut: #9aa0b4; --acc: #f2b84b; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 ui-sans-serif, system-ui, sans-serif; }
+  header { padding: 18px 24px 6px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 4px 0; color: var(--mut); max-width: 70ch; }
+  nav { display: flex; gap: 8px; padding: 8px 24px; }
+  nav button { background: #1a1e2a; color: var(--fg); border: 1px solid #2c3244; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  nav button[aria-pressed="true"] { border-color: var(--acc); color: var(--acc); }
+  x3d-canvas { display: block; width: calc(100% - 48px); height: 62vh; margin: 8px 24px; border-radius: 8px; background: #000; }
+  table { margin: 8px 24px 24px; border-collapse: collapse; font-size: 13px; }
+  td, th { padding: 4px 10px; border-bottom: 1px solid #222838; text-align: left; }
+  .PASS { color: #7ee08a; } .NEAR { color: #f2d36b; } .FAR, .BLEW { color: #f07a7a; } .UNVERIFIED { color: var(--mut); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Beyond rigid bodies</h1>
+  <p>Each engine's rope or beam replayed side by side in plain X3D: one CoordinateInterpolator per engine driving its
+  Coordinate. Grey in each cell: the exact equilibrium of the 24-link chain, or the undeformed beam (beam deflection drawn x20). Measured in the X3D Physics Arena.</p>
+</header>
+<nav>
+  <button data-scene="catenary" aria-pressed="true">Catenary (9 engines)</button>
+  <button data-scene="cantilever" aria-pressed="false">Cantilever (FEM)</button>
+</nav>
+<x3d-canvas id="x3d" splashScreen="false" contextMenu="false" notifications="false"></x3d-canvas>
+<table id="scores"><thead><tr><th>engine</th><th>verdict</th><th>measured</th></tr></thead><tbody></tbody></table>
+<script>
+  // X_ITE: the copy vendored in x3d.demo when deployed there, else the pinned release on jsDelivr
+  function loadXite(srcs) {
+    return new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.src = srcs[0];
+      s.onload = ok;
+      s.onerror = () => srcs.length > 1 ? loadXite(srcs.slice(1)).then(ok, fail) : fail(new Error("X_ITE did not load"));
+      document.head.append(s);
+    });
+  }
+  const results = fetch("data/deform_results.json").then((r) => r.ok ? r.json() : []).catch(() => []);
+  function show(scene) {
+    document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scene === scene)));
+    document.getElementById("x3d").setAttribute("src", `data/deform_${scene}.x3d`);
+    results.then((rows) => {
+      const tb = document.querySelector("#scores tbody");
+      tb.replaceChildren();
+      for (const r of rows.filter((r) => r.scene === scene)) {
+        const tr = document.createElement("tr");
+        const meas = scene === "catenary"
+          ? (r.sag != null ? `sag ${(1000 * r.sag).toFixed(1)} mm, stretch ${(100 * r.max_stretch).toFixed(2)}%` : "")
+          : (r.tip != null ? `tip ${(1000 * r.tip).toFixed(2)} mm, f1 ${r.f1.toFixed(2)} Hz (1/${Math.round(60 * r.inner_substeps)} s)` : "");
+        for (const [txt, cls] of [[r.engine, ""], [r.verdict, r.verdict.split(" ")[0]], [meas, ""]]) {
+          const td = document.createElement("td"); td.textContent = txt; if (cls) td.className = cls; tr.append(td);
+        }
+        tb.append(tr);
+      }
+    });
+  }
+  document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.scene)));
+  loadXite(["../../x3d-mujoco-bridge/v1/vendor/x_ite/x_ite.min.js", "https://cdn.jsdelivr.net/npm/x_ite@16.7.0/dist/x_ite.min.js"])
+    .then(() => show("catenary"));
+</script>
+</body>
+</html>

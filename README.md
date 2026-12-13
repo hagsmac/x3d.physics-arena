@@ -47,6 +47,28 @@ rust/rapier-native/target/release/rapier-native runs/ir/bounce.json --substeps 1
 - Bullet combines by product: X3D's one coefficient per contact ↦ √μ, √e on each body
 - Reduced coordinates (MuJoCo, Featherstone): a hinge to a fixed body is the child's own dof
 
+## Softness in physical units, and beyond rigid bodies
+
+[PROPOSAL-compliance.md](PROPOSAL-compliance.md) proposes replacing X3D's ODE knobs (ERP/CFM) with a frequency
+and damping ratio per joint spring and per contact patch, and a `physics:deformable` carrier for ropes, cloth and
+solids. Measured:
+
+- Bullet, the engine X_ITE uses for X3D physics, reads one ERP/CFM pair as 9.6, 19.2, 38.3 and 74.6 Hz at 1, 2,
+  4 and 8 substeps. ODE's formula predicts 2.0, 2.8, 4.0 and 5.7 Hz.
+- Physical units converge to the request in every engine that can express them. At 60 Hz each integrator leaves a
+  predictable fingerprint (symplectic Euler +1.3% in f; implicit soft steps +w h/2 in damping; RK4 exact). Explicit
+  springs blow up at w h > 2, exactly as theory says.
+- Contact softness is applied per contact point in all of them, so a box sinks a quarter as far as a sphere with
+  identical settings. MuJoCo contacts rest at (1 - d) g / w^2, so a Hooke contact needs solimp d = 1e-4.
+- Ropes stretch by however far the solver's iterations reach (0.00% Chrono to 5.7% cannon-es). Linear-tet
+  cantilevers lock: MuJoCo goes 5.2 -> 8.0 -> 9.0 mm with refinement, against 10.1 mm.
+
+```
+.venv/bin/python -m arena.compliance && .venv/bin/python -m arena.score_compliance     # springs, soft contacts
+.venv/bin/python -m deform.scenes && node deform/deform.mjs runs/ir/deform_catenary.json all
+.venv/bin/python -m deform.score && .venv/bin/python -m deform.replay                  # site/deform.html
+```
+
 ## Fairness
 
 Same outer step for all (the scene's authored 1/60 s); substeps split it evenly; damping zeroed and

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
+<X3D profile="Interchange" version="4.0">
+<head><meta name="title" content="catenary"/></head>
+<Scene>
+<MetadataSet name="physics:scene"><MetadataString name="name" value='"catenary"'/><MetadataDouble name="duration" value="4.0"/><MetadataDouble name="authoredTimestep" value="0.0166666667"/><MetadataDouble name="gravity" value="0 -9.81 0"/></MetadataSet>
+<MetadataSet name="physics:expect"><MetadataDouble name="sag_continuous" value="0.292343798"/><MetadataDouble name="c" value="0.469541523"/><MetadataDouble name="sag_discrete" value="0.292357171"/><MetadataDouble name="y0" value="1.5"/><MetadataDouble name="settle_window" value="2"/></MetadataSet>
+<Shape DEF="CATENARY"><MetadataSet name="physics:deformable" containerField="metadata"><MetadataDouble name="linearDensity" value="0.1"/><MetadataDouble name="stretchCompliance" value="0"/><MetadataInteger name="pinned" value="0 24"/><MetadataString name="model" value='"rope"'/><MetadataDouble name="mass" value="0.12"/></MetadataSet><Appearance><Material emissiveColor="0.9 0.7 0.3" diffuseColor="0.9 0.7 0.3"/></Appearance><IndexedLineSet coordIndex="0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 -1"><Coordinate DEF="CATENARY_PTS" point="-0.5 1.5 0 -0.46837 1.46128 0 -0.435033 1.42402 0 -0.399879 1.38848 0 -0.362806 1.35494 0 -0.323735 1.32375 0 -0.282623 1.29531 0 -0.239481 1.27006 0 -0.194399 1.24848 0 -0.147559 1.23103 0 -0.0992591 1.21819 0 -0.049906 1.21031 0 -1.04259e-16 1.20766 0 0.049906 1.21031 0 0.0992591 1.21819 0 0.147559 1.23103 0 0.194399 1.24848 0 0.239481 1.27006 0 0.282623 1.29531 0 0.323735 1.32375 0 0.362806 1.35494 0 0.399879 1.38848 0 0.435033 1.42402 0 0.46837 1.46128 0 0.5 1.5 0"/></IndexedLineSet></Shape>
+</Scene>
+</X3D>
