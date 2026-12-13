@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import xml.etree.ElementTree as ET
 
 try:   # X3D from elsewhere is untrusted: refuse entity expansion (billion laughs) and external entities
@@ -145,7 +146,8 @@ def parse_x3d(path: str) -> Scene:
     for rb in col.iter("RigidBody"):
         if rb.get("USE"):   # a joint's reference to a body declared elsewhere
             continue
-        name = rb.get("DEF")
+        # names travel into MJCF, X3D replays and pages: identifier characters only
+        name = re.sub(r"[^A-Za-z0-9_]", "_", rb.get("DEF") or f"B{len(bodies)}")[:64]
         shape_el = rb.find(".//CollidableShape/Shape")
         g = next((c for c in shape_el if c.tag in ("Box", "Sphere", "Capsule")), None)
         if g is None:
@@ -182,12 +184,12 @@ def parse_x3d(path: str) -> Scene:
             b2 = j.find("./RigidBody[@containerField='body2']")
             joints.append(Joint(
                 name=j.get("DEF", f"{kind}{len(joints)}"), kind=kind,
-                body1=b1.get("USE"), body2=b2.get("USE"),
+                body1=re.sub(r"[^A-Za-z0-9_]", "_", b1.get("USE") or "")[:64], body2=re.sub(r"[^A-Za-z0-9_]", "_", b2.get("USE") or "")[:64],
                 anchor=_vec(j.get("anchorPoint"), 3, [0, 0, 0]),
                 axis=_vec(j.get("axis"), 3, [0, 0, 1]),
             ))
     return Scene(
-        name=head.get("name", path.rsplit("/", 1)[-1].removesuffix(".x3d")),
+        name=re.sub(r"[^A-Za-z0-9_-]", "_", str(head.get("name", path.rsplit("/", 1)[-1].removesuffix(".x3d"))))[:64],
         gravity=_vec(col.get("gravity"), 3, [0, -9.8, 0]),
         duration=float(head.get("duration", 3.0)),
         authored_dt=float(head.get("authoredTimestep", 1 / 60)),

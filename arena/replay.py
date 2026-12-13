@@ -12,8 +12,10 @@ from __future__ import annotations
 import glob
 import json
 import math
+import re
 import os
 import sys
+from xml.sax.saxutils import escape as _xesc
 
 ORDER = ["rapier", "rapier-native", "havok", "physx", "jolt", "bullet", "bullet-direct", "cannon", "oimo",
          "mujoco", "mujoco-rk4", "chrono", "newton-xpbd", "newton-semi", "newton-featherstone", "newton-mujoco",
@@ -24,6 +26,16 @@ COLOR = {"rapier": "0.37 0.83 0.63", "rapier-native": "0.55 0.95 0.75", "havok":
          "newton-xpbd": "0.75 0.95 0.35", "newton-semi": "0.6 0.8 0.3", "newton-featherstone": "0.5 0.9 0.5",
          "newton-mujoco": "0.35 0.9 0.8", "newton-kamino": "0.9 0.9 0.5", "newton-steel": "0.75 0.78 0.85"}
 FPS = 30
+
+
+def attr(v) -> str:
+    """Text inside a double-quoted XML attribute."""
+    return _xesc(str(v), {'"': "&quot;", "'": "&apos;"})
+
+
+def mfs(v) -> str:
+    """One MFString item inside a single-quoted attribute: '"..."'."""
+    return attr(str(v).replace("\\", "\\\\").replace('"', '\\"'))
 
 
 def aa(q):
@@ -73,7 +85,7 @@ def scene_x3d(sc, runs, results):
     cols = 9 if len(engines) > 12 else 6 if len(engines) > 8 else 4   # two wide rows suit a wide stage
     T = sc["duration"]
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<X3D profile="Immersive" version="4.0"><head>',
-           f'<meta name="title" content="{sc["name"]}: every engine, replayed as X3D animation"/>',
+           f'<meta name="title" content="{attr(sc["name"])}: every engine, replayed as X3D animation"/>',
            '<meta name="generator" content="x3d.physics-arena arena/replay.py"/></head><Scene>',
            '<Background skyColor="0.04 0.05 0.08"/><NavigationInfo type=\'"EXAMINE" "ANY"\' headlight="true"/>',
            f'<TimeSensor DEF="CLOCK" cycleInterval="{T:.4g}" loop="true"/>']
@@ -93,13 +105,13 @@ def scene_x3d(sc, runs, results):
         verdict = res.get("verdict", "")
         vcol = {"PASS": "0.3 0.9 0.5", "NEAR": "1 0.8 0.3", "FAR": "1 0.4 0.4", "BLEW UP": "1 0.2 0.2"}.get(verdict, "0.7 0.7 0.7")
         vy = oy + (y0 + y1) / 2 - 0.3
-        out.append(f'<Viewpoint DEF="VP_{e.replace("-", "_")}" description="{e}" position="{ox + cx:.4g} {vy:.4g} {max(span_x * 0.95, span_y * 1.35):.4g}" '
+        out.append(f'<Viewpoint DEF="VP_{e.replace("-", "_")}" description="{attr(e)}" position="{ox + cx:.4g} {vy:.4g} {max(span_x * 0.95, span_y * 1.35):.4g}" '
                    f'centerOfRotation="{ox + cx:.4g} {vy:.4g} 0"/>')
         out.append(f'<Transform DEF="E_{e.replace("-", "_")}" translation="{ox:.4g} {oy:.4g} 0">')
         out.append(f'<Transform translation="{cx - span_x / 2 + 0.15:.3g} {y0 - 0.45:.3g} 0.75"><Shape><Appearance><Material emissiveColor="{col}" diffuseColor="0 0 0"/></Appearance>'
-                   f'<Text string=\'"{e}  {verdict}"\'><FontStyle size="0.24" family=\'"SANS"\' style="BOLD"/></Text></Shape></Transform>')
+                   f'<Text string=\'"{mfs(e)}  {mfs(verdict)}"\'><FontStyle size="0.24" family=\'"SANS"\' style="BOLD"/></Text></Shape></Transform>')
         out.append(f'<Transform translation="{cx - span_x / 2 + 0.15:.3g} {y0 - 0.72:.3g} 0.75"><Shape><Appearance><Material emissiveColor="{vcol}" diffuseColor="0 0 0"/></Appearance>'
-                   f'<Text string=\'"{res.get("headline", "")[:46]}"\'><FontStyle size="0.15" family=\'"SANS"\'/></Text></Shape></Transform>')
+                   f'<Text string=\'"{mfs(res.get("headline", "")[:46])}"\'><FontStyle size="0.15" family=\'"SANS"\'/></Text></Shape></Transform>')
         for b in fixed:   # static geometry, trimmed to the stage
             size = b["shape"]["size"]
             vis = [min(size[0], span_x - 0.3), size[1], min(size[2], 1.2)] if b["shape"]["kind"] == "box" and b["name"] == "GROUND" else None
@@ -113,7 +125,7 @@ def scene_x3d(sc, runs, results):
         frames = r["frames"][::step]
         keys = [f["t"] / T for f in frames]
         for i, b in enumerate(dyn):
-            nm = f'{e.replace("-", "_")}_{b["name"]}'
+            nm = re.sub(r"[^A-Za-z0-9_]", "_", f'{e}_{b["name"]}')
             P = [frames[j]["s"][b["name"]]["p"] for j in range(len(frames))]
             Q = [aa(frames[j]["s"][b["name"]]["q"]) for j in range(len(frames))]
             shade = 0.55 + 0.45 * ((i % 3) / 2)
