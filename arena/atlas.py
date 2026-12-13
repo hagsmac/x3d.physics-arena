@@ -71,7 +71,7 @@ def main(root="runs", out="site/atlas.html"):
         f'<div class="br"><span class="bn">{esc(e[1])}</span><span class="bt"><i style="width:{100 * score[e[0]] / 9:.1f}%"></i>'
         f'<b style="width:{100 * max(0, score4[e[0]] - score[e[0]]) / 9:.1f}%"></b></span><span class="bv">{score[e[0]]}<small>{"" if score4[e[0]] == score[e[0]] else f" → {score4[e[0]]}"}</small></span></div>'
         for e in ranked)
-    groups = []
+    groups, seen = [], set()
     for g in dict.fromkeys(e[2] for e in E):
         cards = []
         for key, name, grp, lic, lang, coord, solver, contact, ccd, extra, x3d in [e for e in E if e[2] == g]:
@@ -89,7 +89,9 @@ def main(root="runs", out="site/atlas.html"):
             facts = "".join(f"<dt>{k}</dt><dd>{esc(v)}</dd>" for k, v in
                             [("licence", lic), ("language", lang), ("coordinates", coord), ("solver", solver), ("contact", contact), ("CCD", ccd), ("notes", extra), ("X3D", x3d)] if v and v != "-")
             cards.append(f'<article class="card" id="{esc((key or name).lower().replace(" ", "-").replace("(", "").replace(")", "").replace("/", "-"))}"><h3>{esc(name)}</h3>{meas}<dl>{facts}</dl></article>')
-        groups.append(f'<section class="band"><h2>{esc(g)}</h2><div class="grid">{"".join(cards)}</div></section>')
+        gid = "game-and-web" if g.startswith("Game") else "newton" if g.startswith("Newton") else "closed" if g.startswith("Closed") else "scientific" if g.startswith("Scientific") else "robotics" if "robotics" not in [x for x in seen] else "robotics-more"
+        seen.add(gid)
+        groups.append(f'<section class="band" id="{gid}"><h2>{esc(g)}</h2><div class="grid">{"".join(cards)}</div></section>')
     n_runs = sum(1 for r in R if not r["engine"].startswith("cosim-"))
     page = TEMPLATE.replace("%BARS%", bars).replace("%GROUPS%", "".join(groups)).replace("%NM%", str(len(measured))).replace("%NE%", str(len(E))).replace("%NR%", str(n_runs))
     open(out, "w").write(page)
