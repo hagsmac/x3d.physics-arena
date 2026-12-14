@@ -6,3 +6,4 @@ __pycache__/
 .DS_Store
 rust/rapier-native/target/
 MUJOCO_LOG.TXT
+structures/models/*.raw.json
