@@ -1,0 +1,291 @@
+[
+ {
+  "engine": "bullet",
+  "scene": "catenary",
+  "version": "Bullet 2.x btSoftBody via ammo.js",
+  "inner_substeps": 1,
+  "ms_per_frame": 0.01887499999997999,
+  "notes": [
+   "CreateRope, kLST 1 (stiffest), 20 position iterations"
+  ],
+  "sag": 0.31656741322313997,
+  "sag_err": 0.08281049588140012,
+  "rms": 0.015796645242214545,
+  "max_stretch": 0.030173675723512483,
+  "residual_swing": 2.7867060273536656e-05,
+  "verdict": "FAR"
+ },
+ {
+  "engine": "cannon",
+  "scene": "catenary",
+  "version": "cannon-es 0.20.0",
+  "inner_substeps": 1,
+  "ms_per_frame": 0.07329200000003766,
+  "notes": [
+   "DistanceConstraint per link (SPOOK, default stiffness 1e6)",
+   "40 iterations"
+  ],
+  "sag": 0.3382674710743805,
+  "sag_err": 0.15703497199952277,
+  "rms": 0.030218172810038538,
+  "max_stretch": 0.05680407629064721,
+  "residual_swing": 0.002966735390502911,
+  "verdict": "FAR"
+ },
+ {
+  "engine": "chrono",
+  "scene": "cantilever",
+  "version": "Project Chrono (pychrono, conda-forge)",
+  "inner_substeps": 10,
+  "ms_per_frame": 2.5591670018911827,
+  "notes": [
+   "FEA: 20 ChElementBeamEuler elements, rectangular section, linearized implicit Euler"
+  ],
+  "tip": 0.010001808578714732,
+  "tip_err": 0.009777604260032383,
+  "f1": 6.075009148031276,
+  "f1_err": 0.019800097458535486,
+  "zeta": 0.031757863421081355,
+  "verdict": "PASS"
+ },
+ {
+  "engine": "chrono",
+  "scene": "catenary",
+  "version": "Project Chrono (pychrono, conda-forge)",
+  "inner_substeps": 10,
+  "ms_per_frame": 1.2359160027699545,
+  "notes": [
+   "ChBody point masses + ChLinkDistance (exact inextensible links)"
+  ],
+  "sag": 0.29237257851239695,
+  "sag_err": 5.2701248755515504e-05,
+  "rms": 9.906347603696757e-06,
+  "max_stretch": 1.9448009468181482e-05,
+  "residual_swing": 1.1905101390130785e-05,
+  "verdict": "PASS"
+ },
+ {
+  "engine": "jolt",
+  "scene": "catenary",
+  "version": "jolt-physics 1.1.2",
+  "inner_substeps": 1,
+  "ms_per_frame": 0.019125000000030923,
+  "notes": [
+   "edge compliance 0 (XPBD), 20 iterations"
+  ],
+  "sag": 0.2937843719008266,
+  "sag_err": 0.004881703335366596,
+  "rms": 0.0009545615242159692,
+  "max_stretch": 0.0019087042394823062,
+  "residual_swing": 0.00015283146512122962,
+  "verdict": "PASS"
+ },
+ {
+  "engine": "mujoco",
+  "scene": "cantilever",
+  "version": "MuJoCo 4.1.0",
+  "inner_substeps": 10,
+  "ms_per_frame": 5.4899169990676455,
+  "notes": [
+   "flexcomp dim=3, linear elasticity (young, poisson), explicit passive forces"
+  ],
+  "tip": 0.005160799522825542,
+  "tip_err": 0.489058481052965,
+  "f1": 7.78232404755962,
+  "f1_err": 0.2556743680684188,
+  "zeta": 0.08482393490837471,
+  "verdict": "FAR"
+ },
+ {
+  "engine": "mujoco",
+  "scene": "catenary",
+  "version": "MuJoCo 4.1.0",
+  "inner_substeps": 10,
+  "ms_per_frame": 0.22333300148602575,
+  "notes": [
+   "flexcomp dim=1, inextensible edges as equality constraints"
+  ],
+  "sag": 0.2961185123966943,
+  "sag_err": 0.012865569400588552,
+  "rms": 0.002492593160125782,
+  "max_stretch": 0.004779359720402443,
+  "residual_swing": 0.0008601335290888542,
+  "verdict": "NEAR"
+ },
+ {
+  "engine": "newton-semi",
+  "scene": "cantilever",
+  "version": "Newton 1.9.0 (CPU)",
+  "inner_substeps": 833,
+  "ms_per_frame": 2595.0939579997794,
+  "notes": [
+   "add_soft_grid, Neo-Hookean tets, Lame mu 1.42e+07 lambda 2.12e+07"
+  ],
+  "tip": -0.04281733484634566,
+  "tip_err": 5.239101714161898,
+  "f1": 5.473802428990705,
+  "f1_err": 0.11680452215175852,
+  "zeta": 0.0009082068633064572,
+  "verdict": "UNVERIFIED"
+ },
+ {
+  "engine": "newton-semi",
+  "scene": "catenary",
+  "version": "Newton 1.9.0 (CPU)",
+  "inner_substeps": 100,
+  "ms_per_frame": 65.68912500006263,
+  "notes": [
+   "particles + springs ke 20000 N/m"
+  ],
+  "sag": 0.2928629522481241,
+  "sag_err": 0.001730011691241388,
+  "rms": 0.000335172624761647,
+  "max_stretch": 0.000699483254373634,
+  "residual_swing": 0.0005520997026469208,
+  "verdict": "PASS"
+ },
+ {
+  "engine": "newton-vbd",
+  "scene": "cantilever",
+  "version": "Newton 1.9.0 (CPU)",
+  "inner_substeps": 10,
+  "ms_per_frame": 36.981916997319786,
+  "notes": [
+   "add_soft_grid, Neo-Hookean tets, Lame mu 1.42e+07 lambda 2.12e+07"
+  ],
+  "tip": 0.17077843283996877,
+  "tip_err": 15.907804981130932,
+  "f1": 1.4753130592357127,
+  "f1_err": 0.7619589235763319,
+  "zeta": 0.008286651236994222,
+  "verdict": "UNVERIFIED"
+ },
+ {
+  "engine": "newton-vbd",
+  "scene": "catenary",
+  "version": "Newton 1.9.0 (CPU)",
+  "inner_substeps": 10,
+  "ms_per_frame": 10.264500000630505,
+  "notes": [
+   "particles + springs ke 20000 N/m"
+  ],
+  "sag": 0.2997331540446637,
+  "sag_err": 0.0252293559174038,
+  "rms": 0.004637792555109641,
+  "max_stretch": 0.0009805620080380884,
+  "residual_swing": 0.002333839943386114,
+  "verdict": "NEAR"
+ },
+ {
+  "engine": "newton-xpbd",
+  "scene": "cantilever",
+  "version": "Newton 1.9.0 (CPU)",
+  "inner_substeps": 10,
+  "ms_per_frame": 34.93999999773223,
+  "notes": [
+   "add_soft_grid, Neo-Hookean tets, Lame mu 1.42e+07 lambda 2.12e+07"
+  ],
+  "tip": 24.086598114203532,
+  "tip_err": 2383.6776012721252,
+  "f1": 5.953636870590771,
+  "f1_err": 0.03938345801314012,
+  "zeta": -0.006135961335418924,
+  "verdict": "UNVERIFIED"
+ },
+ {
+  "engine": "newton-xpbd",
+  "scene": "catenary",
+  "version": "Newton 1.9.0 (CPU)",
+  "inner_substeps": 10,
+  "ms_per_frame": 20.059833997947862,
+  "notes": [
+   "particles + springs ke 20000 N/m"
+  ],
+  "sag": 0.2933763255757733,
+  "sag_err": 0.0034859916318940674,
+  "rms": 0.0006262805324039153,
+  "max_stretch": 0.0011466481995092703,
+  "residual_swing": 8.704338244460077e-05,
+  "verdict": "PASS"
+ },
+ {
+  "engine": "rapier",
+  "scene": "cantilever",
+  "version": "rapier3d-compat 0.21.0",
+  "inner_substeps": 1,
+  "ms_per_frame": 3.3047920000000204,
+  "notes": [
+   "FEM, corotational linear tets (400), E 36800000, nu 0.3, lumped masses"
+  ],
+  "tip": 0.10446709653412307,
+  "tip_err": 9.342695302744033,
+  "f1": 2.093771455047636,
+  "f1_err": 0.6621709488541454,
+  "zeta": 0.020467193039051496,
+  "verdict": "FAR"
+ },
+ {
+  "engine": "rapier",
+  "scene": "cantilever",
+  "version": "rapier3d-compat 0.21.0",
+  "inner_substeps": 16,
+  "ms_per_frame": 44.40358300000025,
+  "notes": [
+   "FEM, corotational linear tets (400), E 36800000, nu 0.3, lumped masses"
+  ],
+  "tip": 0.006772153584265913,
+  "tip_err": 0.3295274455859924,
+  "f1": 7.497162171649399,
+  "f1_err": 0.20966363192552384,
+  "zeta": 0.00612673500786213,
+  "verdict": "FAR"
+ },
+ {
+  "engine": "rapier",
+  "scene": "cantilever",
+  "version": "rapier3d-compat 0.21.0",
+  "inner_substeps": 4,
+  "ms_per_frame": 0.1037499999999909,
+  "notes": [
+   "FEM, corotational linear tets (400), E 36800000, nu 0.3, lumped masses"
+  ],
+  "tip": 0.0077514162842196015,
+  "tip_err": 0.23257619430224316,
+  "f1": 7.151070813464104,
+  "f1_err": 0.15382195213585534,
+  "zeta": 0.041033577678369425,
+  "verdict": "FAR"
+ },
+ {
+  "engine": "rapier",
+  "scene": "cantilever",
+  "version": "rapier3d-compat 0.21.0",
+  "inner_substeps": 8,
+  "ms_per_frame": 22.274250000000393,
+  "notes": [
+   "FEM, corotational linear tets (400), E 36800000, nu 0.3, lumped masses"
+  ],
+  "tip": 0.006598372473769484,
+  "tip_err": 0.34673252866830023,
+  "f1": 7.501620707865965,
+  "f1_err": 0.21038301467186452,
+  "zeta": 0.014377564098022528,
+  "verdict": "FAR"
+ },
+ {
+  "engine": "rapier",
+  "scene": "catenary",
+  "version": "rapier3d-compat 0.21.0",
+  "inner_substeps": 1,
+  "ms_per_frame": 0.06554199999999355,
+  "notes": [
+   "edges as soft constraints at 1e4 Hz, damping ratio 1 (stiffest; saturates on iterations)"
+  ],
+  "sag": 0.30127352892561965,
+  "sag_err": 0.030498167611282923,
+  "rms": 0.005805099832528856,
+  "max_stretch": 0.022739898789138735,
+  "residual_swing": 0.0033012163450160817,
+  "verdict": "FAR"
+ }
+]

@@ -18,6 +18,10 @@ runs/<engine>/<scene>__s<n>.json ──► arena/score.py (analytic verdicts) �
 py/cosim.py + js/worker.mjs: MuJoCo-RK4 as authority, a fast engine as client, DIS-style dead reckoning
 ```
 
+## Live pages
+
+https://hagsmac.github.io/x3d.physics-arena/ (arena), [atlas](https://hagsmac.github.io/x3d.physics-arena/atlas.html), [deformables](https://hagsmac.github.io/x3d.physics-arena/deform.html). GitHub Pages serves `docs/`, built from `site/` by `./pages.sh` (rerun it after regenerating `site/`).
+
 ## Run it
 
 ```bash
